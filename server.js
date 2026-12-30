@@ -1,11 +1,13 @@
+
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
 const dotenv = require('dotenv');
-const MongoStore = require('connect-mongo');
+const { MongoStore } = require('connect-mongo');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth');
 const { sendEmail } = require('./services/emailService');
+const Subscriber = require('./models/subscriber');
 
 // Load Environment Variables
 dotenv.config();
@@ -18,8 +20,6 @@ if (missingEnv.length > 0) {
     console.error(`Missing required environment variables: ${missingEnv.join(', ')}`);
     process.exit(1);
 }
-// Connect to Database
-connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -28,14 +28,12 @@ const PORT = process.env.PORT || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// --- Middleware Section (Correct Order) ---
+// --- Middleware Section ---
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// --- UPDATED SESSION CONFIGURATION ---
-// This now saves sessions to your MongoDB database.
-// Required when deployed behind a reverse proxy (Render/Railway/etc.)
+// --- Session Configuration ---
 if (process.env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
 }
@@ -66,133 +64,319 @@ app.use((req, res, next) => {
 app.use('/', authRoutes);
 
 app.get('/', (req, res) => {
-    res.render('project'); 
+    res.render('project');
 });
 
-// Other static page routes...
+// Serve offline fallback page
+app.get('/offline.html', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'offline.html'));
+});
+
+// Other static page routes
 app.get('/alertprediction.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'alertprediction.html'));
 });
+
 app.get('/chatbot.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'chatbot.html'));
 });
+
 app.get('/earthquake.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'earthquake.html'));
 });
+
 app.get('/fire.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'fire.html'));
 });
+
 app.get('/flood.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'flood.html'));
 });
+
 app.get('/realtimemonitoring.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'realtimemonitoring.html'));
 });
+
 app.get('/staffandsupport.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'staffandsupport.html'));
 });
-app.get('/disaster-tracker.html',(req,res)=>{
+
+app.get('/disaster-tracker.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'disaster-tracker.html'));
 });
-app.get('/hospital.html',(req,res)=>{
+
+app.get('/hospital.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'hospital.html'));
 });
-app.get('/emergencycontact.html',(req,res)=>{
+
+app.get('/emergencycontact.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'views', 'emergencycontact.html'));
 });
 
+
 // --- Server-side API proxy routes ---
-// Keep third-party API credentials on the server instead of exposing them in browser JavaScript.
-app.get('/api/weather', async (req, res) => {
-    const { lat, lon } = req.query;
-    if (!lat || !lon) return res.status(400).json({ error: 'lat and lon are required' });
-    if (!process.env.OPENWEATHER_API_KEY) return res.status(503).json({ error: 'Weather service is not configured' });
+
+// Validate latitude and longitude
+function validateCoordinates(lat, lon) {
+    if (
+        typeof lat !== "string" ||
+        typeof lon !== "string" ||
+        lat.trim() === "" ||
+        lon.trim() === ""
+    ) {
+        return null;
+    }
+
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
+    ) {
+        return null;
+    }
+
+    return { latitude, longitude };
+}
+
+// Weather API
+app.get("/api/weather", async (req, res) => {
+    const coordinates = validateCoordinates(req.query.lat, req.query.lon);
+
+    if (!coordinates) {
+        return res.status(400).json({
+            error: "Valid latitude and longitude are required."
+        });
+    }
+
+    if (!process.env.OPENWEATHER_API_KEY) {
+        return res.status(503).json({
+            error: "Weather service is not configured."
+        });
+    }
 
     try {
-        const url = new URL('https://api.openweathermap.org/data/2.5/weather');
-        url.search = new URLSearchParams({ lat, lon, units: 'metric', appid: process.env.OPENWEATHER_API_KEY });
-        const response = await fetch(url);
+        const url = new URL(
+            "https://api.openweathermap.org/data/2.5/weather"
+        );
+
+        url.search = new URLSearchParams({
+            lat: String(coordinates.latitude),
+            lon: String(coordinates.longitude),
+            units: "metric",
+            appid: process.env.OPENWEATHER_API_KEY
+        });
+
+        const response = await fetch(url, {
+            signal: AbortSignal.timeout(10000)
+        });
+
         const data = await response.json();
-        if (!response.ok) return res.status(response.status).json({ error: data.message || 'Weather API error' });
-        res.json(data);
+
+        if (!response.ok) {
+            return res.status(response.status).json({
+                error: data.message || "Weather API error."
+            });
+        }
+
+        return res.json(data);
+
     } catch (error) {
-        console.error('Weather API error:', error);
-        res.status(502).json({ error: 'Could not reach weather service' });
+        console.error("Weather API error:", error.message);
+
+        return res.status(502).json({
+            error: "Could not retrieve weather information. Please try again."
+        });
     }
 });
 
-app.get('/api/forecast', async (req, res) => {
-    const { lat, lon } = req.query;
-    if (!lat || !lon) return res.status(400).json({ error: 'lat and lon are required' });
-    if (!process.env.OPENWEATHER_API_KEY) return res.status(503).json({ error: 'Weather service is not configured' });
+// Weather Forecast API (5-day forecast)
+app.get("/api/forecast", async (req, res) => {
+    const coordinates = validateCoordinates(req.query.lat, req.query.lon);
+
+    if (!coordinates) {
+        return res.status(400).json({
+            error: "Valid latitude and longitude are required."
+        });
+    }
+
+    if (!process.env.OPENWEATHER_API_KEY) {
+        return res.status(503).json({
+            error: "Weather service is not configured."
+        });
+    }
 
     try {
-        const url = new URL('https://api.openweathermap.org/data/2.5/forecast');
-        url.search = new URLSearchParams({ lat, lon, units: 'metric', appid: process.env.OPENWEATHER_API_KEY });
-        const response = await fetch(url);
+        const url = new URL(
+            "https://api.openweathermap.org/data/2.5/forecast"
+        );
+
+        url.search = new URLSearchParams({
+            lat: String(coordinates.latitude),
+            lon: String(coordinates.longitude),
+            units: "metric",
+            appid: process.env.OPENWEATHER_API_KEY
+        });
+
+        const response = await fetch(url, {
+            signal: AbortSignal.timeout(10000)
+        });
+
         const data = await response.json();
-        if (!response.ok) return res.status(response.status).json({ error: data.message || 'Forecast API error' });
-        res.json(data);
+
+        if (!response.ok) {
+            return res.status(response.status).json({
+                error: data.message || "Forecast API error."
+            });
+        }
+
+        return res.json(data);
+
     } catch (error) {
-        console.error('Forecast API error:', error);
-        res.status(502).json({ error: 'Could not reach forecast service' });
+        console.error("Forecast API error:", error.message);
+
+        return res.status(502).json({
+            error: "Could not retrieve forecast information. Please try again."
+        });
     }
 });
 
+
+// Image Analysis API
 app.post('/api/analyze-image', async (req, res) => {
     const { image_base64 } = req.body;
-    if (!image_base64) return res.status(400).json({ error: 'image_base64 is required' });
+
+    if (!image_base64) {
+        return res.status(400).json({ error: 'image_base64 is required' });
+    }
+
     if (!process.env.IMAGGA_API_KEY || !process.env.IMAGGA_API_SECRET) {
-        return res.status(503).json({ error: 'Image analysis service is not configured' });
+        return res.status(503).json({
+            error: 'Image analysis service is not configured'
+        });
     }
 
     try {
         const formData = new FormData();
         formData.append('image_base64', image_base64);
-        const credentials = Buffer.from(`${process.env.IMAGGA_API_KEY}:${process.env.IMAGGA_API_SECRET}`).toString('base64');
+
+        const credentials = Buffer.from(
+            `${process.env.IMAGGA_API_KEY}:${process.env.IMAGGA_API_SECRET}`
+        ).toString('base64');
 
         const response = await fetch('https://api.imagga.com/v2/tags', {
             method: 'POST',
-            headers: { Authorization: `Basic ${credentials}` },
+            headers: {
+                Authorization: `Basic ${credentials}`
+            },
             body: formData
         });
 
         const data = await response.json();
-        if (!response.ok) return res.status(response.status).json({ error: data?.status?.text || 'Image analysis API error' });
+
+        if (!response.ok) {
+            return res.status(response.status).json({
+                error: data?.status?.text || 'Image analysis API error'
+            });
+        }
+
         res.json(data);
     } catch (error) {
         console.error('Image analysis error:', error);
-        res.status(502).json({ error: 'Could not reach image analysis service' });
+        res.status(502).json({
+            error: 'Could not reach image analysis service'
+        });
     }
 });
 
-// --- Start Server ---
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
-
+// --- Disaster Alert Subscription Route ---
 app.post('/subscribe', async (req, res) => {
     try {
         const { email } = req.body;
 
-        if (!email) {
-            return res.status(400).send("Email is required");
+        // Validate and normalize email
+        const normalizedEmail =
+            typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+        if (!normalizedEmail) {
+            return res.status(400).send('Email is required.');
         }
 
-        // Send a confirmation email
-        await sendEmail(
-            email,
-            "Subscription Confirmed ✅",
-            "Thanks for subscribing to disaster alerts. Stay safe!"
-        );
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        // Optionally save the subscriber in MongoDB here
-        // const subscriber = new Subscriber({ email });
-        // await subscriber.save();
+        if (!emailRegex.test(normalizedEmail)) {
+            return res.status(400).send('Please enter a valid email address.');
+        }
 
-        res.send("Subscription successful! Check your inbox.");
+        // Find an existing subscriber or create a new one
+        let subscriber = await Subscriber.findOne({
+            email: normalizedEmail
+        });
+
+        if (!subscriber) {
+            try {
+                subscriber = await Subscriber.create({
+                    email: normalizedEmail
+                });
+            } catch (error) {
+                // Handle duplicate email in simultaneous requests
+                if (error.code === 11000) {
+                    subscriber = await Subscriber.findOne({
+                        email: normalizedEmail
+                    });
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        if (!subscriber) {
+            throw new Error('Could not save subscriber.');
+        }
+
+        // Send or resend confirmation email
+        try {
+            await sendEmail(
+                normalizedEmail,
+                'Subscription Confirmed ✅',
+                'Thanks for subscribing to disaster alerts. Stay safe!'
+            );
+        } catch (emailError) {
+            console.error('Subscription email error:', emailError);
+
+            return res.status(502).send(
+                'Your subscription was saved, but the confirmation email could not be sent. Please try again.'
+            );
+        }
+
+        res.send('Subscription successful! Check your inbox.');
+
     } catch (err) {
-        console.error("Subscription error:", err);
-        res.status(500).send("Something went wrong. Please try again later.");
+        console.error('Subscription error:', err);
+
+        res.status(500).send(
+            'Something went wrong. Please try again later.'
+        );
     }
 });
+
+// --- Start Server After Database Connection ---
+const startServer = async () => {
+    try {
+        await connectDB();
+
+        app.listen(PORT, () => {
+            console.log(`Server is running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error.message);
+        process.exit(1);
+    }
+};
+
+startServer();

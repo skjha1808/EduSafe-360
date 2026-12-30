@@ -1,5 +1,5 @@
 {
-  "name": "new-folder-(5)",
+  "name": "edusafe-360",
   "version": "1.0.0",
   "description": "EduSafe 360 – Disaster Preparedness and Response Education System for Schools & Colleges",
   "main": "server.js",
@@ -7,22 +7,30 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "disaster-management",
+    "disaster-preparedness",
+    "education",
+    "emergency-response",
+    "edusafe-360",
+    "mern"
+  ],
+  "author": "Shubham Kumar",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.2",
-    "connect-mongo": "^5.1.0",
+    "connect-mongo": "^6.0.0",
     "dotenv": "^17.2.2",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-session": "^1.18.2",
-    "firebase": "^12.3.0",
-    "mongoose": "^8.18.2",
-    "nodemailer": "^7.0.6",
+    "mongoose": "^9.14.2",
+    "nodemailer": "^11.4.1"
+  },
+  "devDependencies": {
     "nodemon": "^3.1.10"
   }
 }

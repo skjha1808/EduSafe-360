@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -168,6 +169,10 @@ section {
     text-align: center;
 }
 
+#aiSafetyAnalyzer .section-title {
+    margin-bottom: 0.7rem;
+}
+
 
 /* Generic Card Styles */
 .ar-vr-grid, .games-grid, .safe-grid {
@@ -255,11 +260,7 @@ section {
 #games {
     background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
 }
-#game-container {
-    padding: 0;
-    margin: 0;
-    background: #0f0f23;
-}
+
 .game-card button {
     padding: 10px 20px;
     font-size: 1rem;
@@ -279,18 +280,28 @@ section {
 #safetyCheckSection {
     background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
 }
+
 .sc-container {
-    max-width: 800px;
+    max-width: 1100px;
+    width: 100%;
     margin: 0 auto;
     text-align: center;
-    padding: 0 20px;
+    padding: 0 30px;
 }
+
+#safetyCheckSection .section-subtitle {
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 .sc-search-wrapper {
     display: flex;
     gap: 10px;
     justify-content: center;
     margin-bottom: 2rem;
 }
+
 #buildingNameInput {
     width: 60%;
     padding: 14px 20px;
@@ -357,17 +368,34 @@ section {
     padding-top: 80px; 
 }
 .asa-container {
-    max-width: 1200px;
+    max-width: 100%;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 40px;
     text-align: center;
 }
-.asa-content { 
-    display: grid; 
-    grid-template-columns: 1fr 1fr; 
-    gap: 2rem; 
-    align-items: flex-start;
+
+.asa-header {
+    max-width: 1100px;
+    margin: 0 auto 35px;
+    padding: 0 20px;
 }
+
+.asa-header .section-subtitle {
+    max-width: 950px;
+    margin: 6px auto 0;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.asa-content {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 2rem;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
 .asa-column {
     display: flex;
     flex-direction: column;
@@ -411,7 +439,13 @@ section {
     text-align: center;
     padding: 100px 0;
 }
-.about-mission { color: #ccc; max-width: 800px; margin: -2rem auto 4rem auto; font-size: 1.15rem; line-height: 1.7; }
+.about-mission {
+    color: #ccc;
+    max-width: 950px;
+    margin: -2rem auto 4rem auto;
+    font-size: 1.15rem;
+    line-height: 1.7;
+}
 .about-pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 4rem; }
 .pillar-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 15px; padding: 2rem; transition: transform 0.3s ease, background-color 0.3s ease; }
 .pillar-card:hover { transform: translateY(-10px); background: rgba(255, 255, 255, 0.1); }
@@ -542,11 +576,51 @@ footer {
 
 /* Responsive */
 @media (max-width: 992px) {
-    .hamburger { display: flex; }
-    .nav-links { position: fixed; left: -100%; top: 70px; flex-direction: column; background: rgba(15, 15, 35, 0.98); width: 100%; text-align: center; transition: 0.3s; padding: 2rem 0; gap: 1.5rem; }
-    .nav-links.active { left: 0; }
-    .user-actions { display: none; } /* Hide user actions in hamburger for simplicity */
-    .asa-content { grid-template-columns: 1fr; }
+    .hamburger {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    .nav-links {
+        position: fixed;
+        left: -100%;
+        top: 70px;
+        flex-direction: column;
+        background: rgba(15, 15, 35, 0.98);
+        width: 100%;
+        text-align: center;
+        transition: 0.3s;
+        padding: 2rem 0;
+        gap: 1.5rem;
+    }
+
+    .nav-links.active {
+        left: 0;
+    }
+
+    .user-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: auto;
+        margin-right: 1rem;
+    }
+
+    .welcome-message {
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .login-button,
+    .logout-button {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .asa-content {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 768px) {
@@ -558,3 +632,443 @@ footer {
     to { transform: rotate(360deg); }
 }
 
+
+/* =========================================
+   RESPONSIVE DESIGN IMPROVEMENTS
+   ========================================= */
+
+/* Tablet and smaller laptops */
+@media (max-width: 992px) {
+
+    .container,
+    .sc-container,
+    .asa-container {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .nav-container {
+        padding: 0.85rem 20px;
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 1.2rem;
+    }
+
+    .ar-vr-grid,
+    .games-grid,
+    .safe-grid,
+    .support-list,
+    .about-pillars-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .asa-content {
+        grid-template-columns: 1fr;
+    }
+
+    .asa-column {
+        width: 100%;
+    }
+
+    .hero-content {
+        padding: 0 24px;
+        max-width: 850px;
+    }
+}
+
+/* Mobile devices */
+@media (max-width: 768px) {
+
+    section {
+        padding: 60px 0;
+    }
+
+    .container,
+    .sc-container,
+    .asa-container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .hero {
+        height: auto;
+        min-height: 85vh;
+        min-height: 85svh;
+        padding: 120px 0 70px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2rem, 7vw, 2.5rem);
+        line-height: 1.2;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+    }
+
+    .section-title {
+        font-size: clamp(1.7rem, 5vw, 2rem);
+        margin-bottom: 2rem;
+        padding: 0 10px;
+    }
+
+    .section-subtitle {
+        font-size: 1rem;
+        margin-top: -1rem;
+        margin-bottom: 2rem;
+        padding: 0 10px;
+    }
+
+    .ar-vr-grid,
+    .games-grid,
+    .safe-grid,
+    .support-list,
+    .about-pillars-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .ar-card,
+    .game-card,
+    .safe-card {
+        padding: 1.5rem;
+    }
+
+    .demo-image,
+    .monitor-image {
+        height: 190px;
+    }
+
+    .support-image {
+        height: 180px;
+    }
+
+    .asa-content {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .asa-upload-area {
+        padding: 2rem 1rem;
+    }
+
+    #asa-output-column {
+        min-height: 250px;
+        padding: 1.25rem;
+    }
+
+    .sc-search-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #buildingNameInput {
+        width: 100%;
+    }
+
+    #verifyBtn {
+        width: 100%;
+    }
+
+    .sc-result-card {
+        padding: 1rem;
+    }
+
+    .sc-icon {
+        margin-right: 1rem;
+    }
+
+    .about-mission {
+        margin: 0 auto 2.5rem;
+        font-size: 1rem;
+        padding: 0 10px;
+    }
+
+    @media (min-width: 769px) {
+    #about .about-mission {
+        max-width: 950px;
+        margin: 0 auto 4rem;
+        font-size: 1.15rem;
+        line-height: 1.7;
+        text-align: center;
+    }
+}
+
+    .subscribe-container {
+        padding: 1.5rem;
+    }
+
+    .subscribe-form {
+        flex-direction: column;
+    }
+
+    .subscribe-form input,
+    .subscribe-form button {
+        width: 100%;
+    }
+
+    .contact-form {
+        width: 100%;
+    }
+
+    footer {
+        padding: 1.5rem 0;
+    }
+}
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+
+    .container,
+    .sc-container,
+    .asa-container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .nav-container {
+        padding: 0.75rem 14px;
+        gap: 8px;
+    }
+
+    .logo {
+        font-size: 1.2rem;
+    }
+
+    .hamburger span {
+        width: 23px;
+    }
+
+    .nav-links {
+        top: 60px;
+        gap: 1.2rem;
+        padding: 1.5rem 0;
+    }
+
+    .user-actions {
+        gap: 0.4rem;
+    }
+
+    .welcome-message {
+        display: none;
+    }
+
+    .login-button,
+    .logout-button {
+        padding: 7px 11px;
+        font-size: 0.8rem;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .hero-content p {
+        font-size: 0.95rem;
+    }
+
+    .section-title {
+        font-size: 1.65rem;
+    }
+
+    .ar-card,
+    .game-card,
+    .safe-card,
+    .pillar-card {
+        padding: 1.25rem;
+    }
+
+    .demo-image,
+    .monitor-image {
+        height: 160px;
+    }
+
+    .support-image {
+        height: 150px;
+    }
+
+    .asa-upload-area {
+        padding: 1.5rem 0.75rem;
+    }
+
+    #imagePreview {
+        max-height: 220px;
+    }
+
+    .instruction-header {
+        padding: 0.8rem 1rem;
+    }
+
+    .instruction-content {
+        padding: 1rem;
+    }
+
+    .subscribe-container {
+        padding: 1.2rem;
+    }
+
+    .contact-form input,
+    .contact-form textarea,
+    .contact-form button {
+        font-size: 0.95rem;
+    }
+}
+
+/* Prevent content from overflowing */
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+.ar-vr-grid > *,
+.games-grid > *,
+.safe-grid > *,
+.support-list > *,
+.about-pillars-grid > * {
+    min-width: 0;
+}
+
+body {
+    width: 100%;
+}
+
+
+/* Stay Informed and Get in Touch - Responsive Layout */
+.contact-subscription-wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+    .contact-subscription-wrapper {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+}
+
+/* Balance Stay Informed and Get in Touch sections */
+.contact-subscription-wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+.contact-subscription-wrapper > section {
+    min-width: 0;
+    display: flex;
+}
+
+.contact-subscription-wrapper > section > .container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+#stay-informed .subscribe-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#stay-informed .subscribe-form-container {
+    width: 100%;
+}
+
+#contact .contact-form {
+    width: 100%;
+    margin-top: auto;
+}
+
+@media (max-width: 768px) {
+    .contact-subscription-wrapper {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .contact-subscription-wrapper > section {
+        display: block;
+    }
+}
+
+
+/* Reduce Get in Touch section height */
+#contact {
+    padding-top: 45px;
+    padding-bottom: 45px;
+}
+
+/* Stay Informed form: separate rows */
+#stay-informed .subscribe-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#stay-informed .subscribe-form input,
+#stay-informed .subscribe-form button {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* Stay Informed - Better spacing */
+#stay-informed .subscribe-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#stay-informed .subscribe-form input,
+#stay-informed .subscribe-form button {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Get in Touch - Compact layout */
+#contact {
+    padding-top: 35px;
+    padding-bottom: 20px;
+}
+
+#contact .section-title {
+    margin-bottom: 1rem;
+}
+
+#contact .section-subtitle {
+    margin-top: -1rem;
+    margin-bottom: 1rem;
+}
+
+#contact .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 85%;
+    max-width: 550px;
+    margin: 0 auto;
+}
+
+/* Smaller message box with internal scrolling */
+#contact .contact-form textarea {
+    width: 100%;
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    resize: none;
+}

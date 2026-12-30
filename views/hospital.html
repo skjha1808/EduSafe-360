@@ -1,10 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find nearby hospitals in Jaipur and access their map locations and directions during emergencies.">
   <title>Nearby Hospitals - EduSafe 360</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -19,22 +26,27 @@
       color: white;
     }
 
+    header h1 {
+      margin-bottom: 10px;
+    }
+
     .container {
       max-width: 1200px;
       margin: 20px auto;
+      padding: 0 15px;
       display: flex;
       gap: 20px;
+      align-items: flex-start;
       flex-wrap: wrap;
     }
 
-    .map-section {
+    .map-section,
+    .hospitals-section {
       flex: 1;
       min-width: 300px;
     }
 
     .hospitals-section {
-      flex: 1;
-      min-width: 300px;
       background: white;
       padding: 20px;
       border-radius: 8px;
@@ -44,29 +56,45 @@
     h2 {
       color: #2c3e50;
       border-bottom: 2px solid #00d4ff;
-      padding-bottom: 5px;
+      padding-bottom: 8px;
     }
 
     .hospital-item {
       margin: 15px 0;
-      padding: 10px;
+      padding: 15px;
       background: #f9f9f9;
       border-left: 4px solid #00d4ff;
+      border-radius: 4px;
     }
 
     .hospital-name {
       font-weight: bold;
-      color: #00aaff;
+      color: #0077aa;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
     }
 
-    .hospital-address {
-      font-size: 0.9rem;
-      color: #555;
-    }
-
+    .hospital-address,
     .hospital-contact {
       font-size: 0.9rem;
-      color: #333;
+      color: #444;
+      margin: 7px 0;
+      line-height: 1.5;
+    }
+
+    .hospital-contact a {
+      color: #0077aa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .hospital-contact a:hover {
+      text-decoration: underline;
+    }
+
+    .unverified {
+      color: #777;
+      font-style: italic;
     }
 
     iframe {
@@ -76,76 +104,209 @@
       border-radius: 8px;
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
+
+    .map-note {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      background: #0f0f23;
+      color: white;
+      margin-top: 20px;
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .map-section,
+      .hospitals-section {
+        width: 100%;
+      }
+
+      iframe {
+        height: 350px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>🏥 Nearby Hospitals & Safety Zones</h1>
     <p>Find emergency medical help quickly during disasters.</p>
   </header>
 
-  <div class="container">
+  <main class="container">
+
     <!-- Map Section -->
-    <div class="map-section">
+    <section class="map-section">
       <h2>📍 Interactive Map</h2>
-      <iframe 
-        src="https://www.google.com/maps/d/embed?mid=1ldxtwqbXg6LzISrQTiBj5d9t59LRzDA&usp=sharing" 
-        frameborder="0"
+
+      <iframe
+        src="https://www.google.com/maps/d/embed?mid=1ldxtwqbXg6LzISrQTiBj5d9t59LRzDA&usp=sharing"
+        title="Nearby hospitals and safety zones map"
+        loading="lazy"
         allowfullscreen>
       </iframe>
-    </div>
 
-    <!-- Hospitals List Section -->
-    <div class="hospitals-section">
+      <p class="map-note">
+        Map locations are provided for reference. Verify the destination before travelling.
+      </p>
+    </section>
+
+    <!-- Hospitals List -->
+    <section class="hospitals-section">
       <h2>🏥 Nearby Hospitals</h2>
-      <div class="hospital-item">
-        <div class="hospital-name">JECRC Hospital</div>
-        <div class="hospital-address">Near JECRC University, Jaipur</div>
-        <div class="hospital-contact">📞 +91-1234567890 | 📍 [View on Map](#)</div>
-        <div class="hospital-contact">
-  📞 +91-1234567890 | 
-  📍 <a href="https://maps.google.com/?q=JECRC+Hospital,+Jaipur" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=JECRC+Hospital,+Jaipur" target="_blank">Get Directions</a>
-</div>
-      </div>
 
-      <div class="hospital-item">
-        <div class="hospital-name">Sawai Man Singh Hospital</div>
-        <div class="hospital-address">C-Scheme, Jaipur</div>
-        <div class="hospital-contact">📞 +91-9876543210 | 📍 [View on Map](#)</div>
-        <div class="hospital-contact">
-  📞 +91-1234567890 | 
-  📍 <a href="https://maps.google.com/?q=JECRC+Hospital,+Jaipur" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=JECRC+Hospital,+Jaipur" target="_blank">Get Directions</a>
-</div>
-      </div>
+      <!-- JECRC Hospital -->
+      <article class="hospital-item">
+        <div class="hospital-name">JECRC Medical College & Hospital</div>
 
-      <div class="hospital-item">
-        <div class="hospital-name">Mahatma Gandhi Hospital</div>
-        <div class="hospital-address">Vidyadhar Nagar, Jaipur</div>
-        <div class="hospital-contact">📞 +91-5555555555 | 📍 [View on Map](#)</div>
-        <div class="hospital-contact">
-  📞 +91-1234567890 | 
-  📍 <a href="https://maps.google.com/?q=JECRC+Hospital,+Jaipur" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=JECRC+Hospital,+Jaipur" target="_blank">Get Directions</a>
-</div>
-      </div>
+        <div class="hospital-address">
+          Vidhani, Sitapura Extension, Jaipur, Rajasthan 302022
+        </div>
 
-      <div class="hospital-item">
-        <div class="hospital-name">Apollo Hospital</div>
-        <div class="hospital-address">Vaishali Nagar, Jaipur</div>
-        <div class="hospital-contact">📞 +91-1111111111 | 📍 [View on Map](#)</div>
         <div class="hospital-contact">
-  📞 +91-1234567890 | 
-  📍 <a href="https://maps.google.com/?q=JECRC+Hospital,+Jaipur" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=JECRC+Hospital,+Jaipur" target="_blank">Get Directions</a>
-</div>
-      </div>
-    </div>
-  </div>
+          📞 <span class="unverified">Contact number not verified</span>
+        </div>
 
-  <footer style="text-align: center; padding: 10px; background: #0f0f23; color: white; margin-top: 20px;">
-    <p>© 2025 EduSafe 360 — Emergency Preparedness for Students & Staff</p>
+        <div class="hospital-contact">
+          📍
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=JECRC+Medical+College+Hospital+Vidhani+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            View on Map
+          </a>
+          |
+          🚶
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=JECRC+Medical+College+Hospital+Vidhani+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            Get Directions
+          </a>
+        </div>
+      </article>
+
+      <!-- SMS Hospital -->
+      <article class="hospital-item">
+        <div class="hospital-name">Sawai Man Singh (SMS) Hospital</div>
+
+        <div class="hospital-address">
+          Jawahar Lal Nehru Marg, Jaipur, Rajasthan 302004
+        </div>
+
+        <div class="hospital-contact">
+          📞
+          <a href="tel:+911412560291">+91 141 256 0291</a>
+        </div>
+
+        <div class="hospital-contact">
+          📍
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Sawai+Man+Singh+Hospital+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            View on Map
+          </a>
+          |
+          🚶
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=Sawai+Man+Singh+Hospital+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            Get Directions
+          </a>
+        </div>
+      </article>
+
+      <!-- Mahatma Gandhi Hospital -->
+      <article class="hospital-item">
+        <div class="hospital-name">Mahatma Gandhi Medical College & Hospital</div>
+
+        <div class="hospital-address">
+          RIICO Institutional Area, Sitapura, Tonk Road, Jaipur, Rajasthan 302022
+        </div>
+
+        <div class="hospital-contact">
+          📞
+          <a href="tel:+911412771777">+91 141 2771777</a>
+        </div>
+
+        <div class="hospital-contact">
+          🚑 Emergency:
+          <a href="tel:+918306222198">+91 8306222198</a>
+        </div>
+
+        <div class="hospital-contact">
+          📍
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Mahatma+Gandhi+Hospital+Sitapura+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            View on Map
+          </a>
+          |
+          🚶
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=Mahatma+Gandhi+Hospital+Sitapura+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            Get Directions
+          </a>
+        </div>
+      </article>
+
+      <!-- Apollo Hospital -->
+      <article class="hospital-item">
+        <div class="hospital-name">Apollo Spectra Hospital</div>
+
+        <div class="hospital-address">
+          Plot No. 5, Sahakar Marg, Vidhayak Nagar, Lalkothi, Jaipur, Rajasthan 302015
+        </div>
+
+        <div class="hospital-contact">
+          📞 <span class="unverified">Contact number not verified</span>
+        </div>
+
+        <div class="hospital-contact">
+          📍
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Apollo+Spectra+Hospital+Sahakar+Marg+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            View on Map
+          </a>
+          |
+          🚶
+          <a
+            href="https://www.google.com/maps/dir/?api=1&destination=Apollo+Spectra+Hospital+Sahakar+Marg+Jaipur"
+            target="_blank"
+            rel="noopener noreferrer">
+            Get Directions
+          </a>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2026 EduSafe 360 — Emergency Preparedness for Students & Staff</p>
   </footer>
+
 </body>
 </html>

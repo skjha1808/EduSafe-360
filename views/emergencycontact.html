@@ -1,10 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🚨 Emergency Services - EduSafe 360</title>
+  <meta name="description" content="Emergency contact directory for police, fire services and disaster support in Jaipur.">
+  <title>Emergency Services - EduSafe 360</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -19,22 +26,50 @@
       color: white;
     }
 
+    .emergency-banner {
+      max-width: 1200px;
+      margin: 20px auto 0;
+      padding: 18px;
+      background: #fff0f0;
+      border: 1px solid #e8aaaa;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .emergency-banner h2 {
+      color: #c62828;
+      border: none;
+      margin: 0 0 8px;
+    }
+
+    .emergency-banner a {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 10px 22px;
+      background: #c62828;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+
     .container {
       max-width: 1200px;
       margin: 20px auto;
+      padding: 0 15px;
       display: flex;
       gap: 20px;
+      align-items: flex-start;
       flex-wrap: wrap;
     }
 
-    .map-section {
+    .map-section,
+    .services-section {
       flex: 1;
       min-width: 300px;
     }
 
     .services-section {
-      flex: 1;
-      min-width: 300px;
       background: white;
       padding: 20px;
       border-radius: 8px;
@@ -44,7 +79,7 @@
     h2 {
       color: #2c3e50;
       border-bottom: 2px solid #00d4ff;
-      padding-bottom: 5px;
+      padding-bottom: 8px;
     }
 
     .service-category {
@@ -52,8 +87,8 @@
     }
 
     .service-item {
-      margin: 10px 0;
-      padding: 10px;
+      margin: 12px 0;
+      padding: 14px;
       background: #f9f9f9;
       border-left: 4px solid #00aaff;
       border-radius: 4px;
@@ -61,17 +96,32 @@
 
     .service-name {
       font-weight: bold;
-      color: #00aaff;
+      color: #0077aa;
+      margin-bottom: 8px;
     }
 
-    .service-address {
+    .service-address,
+    .service-contact,
+    .service-note {
       font-size: 0.9rem;
-      color: #555;
+      color: #444;
+      margin: 7px 0;
+      line-height: 1.5;
     }
 
-    .service-contact {
-      font-size: 0.9rem;
-      color: #333;
+    .service-contact a {
+      color: #0077aa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .service-contact a:hover {
+      text-decoration: underline;
+    }
+
+    .service-note {
+      color: #777;
+      font-style: italic;
     }
 
     iframe {
@@ -82,156 +132,285 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
 
-    .icon {
-      margin-right: 5px;
+    .map-note {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      background: #0f0f23;
+      color: white;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .map-section,
+      .services-section {
+        width: 100%;
+      }
+
+      .emergency-banner {
+        margin: 15px;
+      }
+
+      iframe {
+        height: 350px;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>🚨 Emergency Services & Safety Zones</h1>
-    <p>Quick access to police, fire, hospitals, and disaster shelters during emergencies.</p>
+    <p>Quick access to emergency services and safety information.</p>
   </header>
 
-  <div class="container">
+  <!-- Main Emergency Number -->
+  <section class="emergency-banner">
+    <h2>🚨 National Emergency Helpline</h2>
+    <p>For police, fire, medical and other emergencies across India.</p>
+    <a href="tel:112">Call 112</a>
+  </section>
+
+  <main class="container">
+
     <!-- Map Section -->
-    <div class="map-section">
+    <section class="map-section">
       <h2>📍 Interactive Emergency Map</h2>
-      <iframe 
-        src="https://www.google.com/maps/d/embed?mid=1qY5GVIwt8D2YbOBEmxZFwmSOdGSQ2bo&ll=26.754330499100057%2C75.99951934609545&z=10" 
-        frameborder="0"
+
+      <iframe
+        src="https://www.google.com/maps/d/embed?mid=1qY5GVIwt8D2YbOBEmxZFwmSOdGSQ2bo&ll=26.754330499100057%2C75.99951934609545&z=10"
+        title="Jaipur Emergency Services and Safety Zones Map"
+        loading="lazy"
         allowfullscreen>
       </iframe>
-    </div>
 
-    <!-- Services List Section -->
-    <div class="services-section">
+      <p class="map-note">
+        Map locations are provided for reference. Verify the destination before travelling.
+      </p>
+    </section>
+
+    <!-- Emergency Directory -->
+    <section class="services-section">
       <h2>📋 Emergency Services Directory</h2>
 
-      <!-- Police Stations -->
+      <!-- Police -->
       <div class="service-category">
-        <h3>👮 Police Stations</h3>
+        <h3>👮 Police Services</h3>
+
         <div class="service-item">
-          <div class="service-name">Jaipur City Police Station</div>
-          <div class="service-address">C-Scheme, Jaipur</div>
-          <div class="service-contact">📞 100 | 📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a></div>
+          <div class="service-name">Jaipur Police Commissionerate</div>
+          <div class="service-address">
+            M.I. Road, Ashok Nagar, Jaipur, Rajasthan 302001
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            🚨 Emergency: <a href="tel:112">112</a>
+          </div>
+          <div class="service-note">
+            Local police station contact numbers are not verified here.
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Police+Commissionerate+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Police+Commissionerate+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
+
         <div class="service-item">
           <div class="service-name">Vaishali Nagar Police Station</div>
-          <div class="service-address">Vaishali Nagar, Jaipur</div>
-          <div class="service-contact">📞 100 | 📍 <a href="https://maps.google.com/?q=Vaishali+Nagar+Police+Station" target="_blank">View on Map</a></div>
+          <div class="service-address">
+            Vaishali Nagar, Jaipur, Rajasthan
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            🚨 Emergency: <a href="tel:112">112</a>
+          </div>
+          <div class="service-note">Direct contact number not verified.</div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Vaishali+Nagar+Police+Station+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Vaishali+Nagar+Police+Station+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
+
         <div class="service-item">
           <div class="service-name">JECRC University Police Outpost</div>
-          <div class="service-address">Near JECRC Campus, Jaipur</div>
-          <div class="service-contact">📞 100 | 📍 <a href="https://maps.google.com/?q=JECRC+University+Police+Outpost" target="_blank">View on Map</a></div>
+          <div class="service-address">
+            Near JECRC University, Sitapura, Jaipur
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            🚨 Emergency: <a href="tel:112">112</a>
+          </div>
+          <div class="service-note">
+            Outpost availability and direct contact not verified.
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Police+Outpost+near+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Police+Outpost+near+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
       </div>
 
-      <!-- Fire Stations -->
+      <!-- Fire Services -->
       <div class="service-category">
-        <h3>🔥 Fire Stations</h3>
+        <h3>🔥 Fire Services</h3>
+
         <div class="service-item">
           <div class="service-name">Jaipur Central Fire Station</div>
-          <div class="service-address">M.I. Road, Jaipur</div>
-          <div class="service-contact">📞 101 | 📍 <a href="https://maps.google.com/?q=Jaipur+Central+Fire+Station" target="_blank">View on Map</a></div>
+          <div class="service-address">
+            M.I. Road, Jalupura, Jaipur, Rajasthan 302001
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            🚨 Fire Emergency: <a href="tel:101">101</a>
+            | Unified Emergency: <a href="tel:112">112</a>
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Rajasthan+Agnishaman+Seva+MI+Road+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Rajasthan+Agnishaman+Seva+MI+Road+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
+
         <div class="service-item">
           <div class="service-name">Vaishali Nagar Fire Station</div>
-          <div class="service-address">Vaishali Nagar, Jaipur</div>
-          <div class="service-contact">📞 101 | 📍 <a href="https://maps.google.com/?q=Vaishali+Nagar+Fire+Station" target="_blank">View on Map</a></div>
+          <div class="service-address">
+            Vaishali Nagar, Jaipur, Rajasthan
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            🚨 Fire Emergency: <a href="tel:101">101</a>
+            | Unified Emergency: <a href="tel:112">112</a>
+          </div>
+          <div class="service-note">
+            Direct station address and contact number not verified.
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Fire+Station+Vaishali+Nagar+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Fire+Station+Vaishali+Nagar+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
       </div>
 
-      <!-- Safety Places / Shelters -->
+      <!-- Campus Safety Points -->
       <div class="service-category">
-        <h3>🛡️ Safety Places & Shelters</h3>
+        <h3>🛡️ Campus Safety Points</h3>
+
         <div class="service-item">
-          <div class="service-name">Main Gate Shelter (JECRC)</div>
-          <div class="service-address">Main Entrance, JECRC University</div>
-          <div class="service-contact">📍 <a href="https://maps.google.com/?q=Main+Gate+Shelter+JECRC" target="_blank">View on Map</a></div>
+          <div class="service-name">Main Gate Safety Point (JECRC)</div>
+          <div class="service-address">
+            Main Entrance, JECRC University
+          </div>
+          <div class="service-note">
+            Campus safety point. Confirm its emergency-use designation with campus authorities.
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Main+Gate+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Main+Gate+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
+
         <div class="service-item">
-          <div class="service-name">Auditorium Safe Zone</div>
-          <div class="service-address">JECRC University Auditorium</div>
-          <div class="service-contact">📍 <a href="https://maps.google.com/?q=Auditorium+Safe+Zone+JECRC" target="_blank">View on Map</a></div>
+          <div class="service-name">Auditorium Safety Point</div>
+          <div class="service-address">
+            JECRC University Auditorium, Jaipur
+          </div>
+          <div class="service-note">
+            Campus safety point. Confirm its emergency-use designation with campus authorities.
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Auditorium+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Auditorium+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
+
         <div class="service-item">
-          <div class="service-name">Playground Shelter</div>
-          <div class="service-address">JECRC University Playground</div>
-          <div class="service-contact">📍 <a href="https://maps.google.com/?q=Playground+Shelter+JECRC" target="_blank">View on Map</a></div>
+          <div class="service-name">Playground Safety Point</div>
+          <div class="service-address">
+            JECRC University Playground, Jaipur
+          </div>
+          <div class="service-note">
+            Campus safety point. Confirm its emergency-use designation with campus authorities.
+          </div>
           <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Playground+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Playground+JECRC+University+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
         </div>
       </div>
 
-      <!-- Other Support Services -->
+      <!-- Disaster Support -->
       <div class="service-category">
-        <h3>🆘 Other Support Services</h3>
-        <div class="service-item">
-          <div class="service-name">Disaster Relief Control Room</div>
-          <div class="service-address">District Collector Office, Jaipur</div>
-          <div class="service-contact">📞 1070 | 📍 <a href="https://maps.google.com/?q=Disaster+Relief+Control+Room+Jaipur" target="_blank">View on Map</a></div>
-          <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
-        </div>
-        <div class="service-item">
-          <div class="service-name">Red Cross Aid Center</div>
-          <div class="service-address">Near SMS Hospital, Jaipur</div>
-          <div class="service-contact">📞 1070 | 📍 <a href="https://maps.google.com/?q=Red+Cross+Aid+Center+Jaipur" target="_blank">View on Map</a></div>
-        </div>
-        <div class="service-contact">
-  📞 100 | 
-  📍 <a href="https://maps.google.com/?q=Jaipur+City+Police+Station" target="_blank">View on Map</a> |
-  🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+City+Police+Station" target="_blank">Get Directions</a>
-</div>
-      </div>
-    </div>
-  </div>
+        <h3>🆘 Disaster Support Services</h3>
 
-  <footer style="text-align: center; padding: 10px; background: #0f0f23; color: white; margin-top: 20px;">
-    <p>© 2025 EduSafe 360 — Stay Safe. Know Your Emergency Contacts.</p>
+        <div class="service-item">
+          <div class="service-name">Jaipur District Disaster Control Room</div>
+          <div class="service-address">
+            Collectorate Building, Jaipur, Rajasthan
+          </div>
+          <div class="service-contact">
+            📞 <a href="tel:1077">1077</a> (District Helpline)
+          </div>
+          <div class="service-contact">
+            📞 <a href="tel:01412204475">0141-2204475</a>
+            |
+            <a href="tel:01412204476">0141-2204476</a>
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Jaipur+Collectorate+Building" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Jaipur+Collectorate+Building" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+        </div>
+
+        <div class="service-item">
+          <div class="service-name">Rajasthan State Disaster Control Room</div>
+          <div class="service-address">
+            Disaster Management, Relief and Civil Defence Department, Jaipur
+          </div>
+          <div class="service-contact">
+            📞 <a href="tel:1070">1070</a> (State Helpline)
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Rajasthan+Disaster+Management+Relief+Department+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Rajasthan+Disaster+Management+Relief+Department+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+        </div>
+
+        <div class="service-item">
+          <div class="service-name">Indian Red Cross Society - Rajasthan Branch</div>
+          <div class="service-address">
+            Sanganeri Gate, Agra Road, Jaipur, Rajasthan 302003
+          </div>
+          <div class="service-note">
+            Direct contact number not verified. This is a Red Cross branch, not an emergency dispatch helpline.
+          </div>
+          <div class="service-contact">
+            📍 <a href="https://www.google.com/maps/search/?api=1&query=Indian+Red+Cross+Society+Sanganeri+Gate+Jaipur" target="_blank" rel="noopener noreferrer">View on Map</a>
+            |
+            🚶 <a href="https://www.google.com/maps/dir/?api=1&destination=Indian+Red+Cross+Society+Sanganeri+Gate+Jaipur" target="_blank" rel="noopener noreferrer">Get Directions</a>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 EduSafe 360 — Stay Safe. Know Your Emergency Contacts.</p>
   </footer>
+
 </body>
 </html>

@@ -1,15 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduSafe 360 - Disaster Preparedness & Response</title>
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
-        /* Previous CSS styles remain unchanged */
-        /* Add these new styles for the chatbot */
-        
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
         /* Chatbot Toggle Button */
         .chatbot-toggle {
             position: fixed;
@@ -27,16 +35,17 @@
             box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
             z-index: 1000;
             transition: all 0.3s ease;
+            border: none;
         }
-        
+
         .chatbot-toggle:hover {
             transform: scale(1.1);
         }
-        
+
         .chatbot-toggle i {
             font-size: 24px;
         }
-        
+
         /* Chatbot Container */
         .chatbot-container {
             position: fixed;
@@ -58,13 +67,13 @@
             transition: all 0.3s ease;
             border: 1px solid rgba(0, 212, 255, 0.2);
         }
-        
+
         .chatbot-container.active {
             transform: translateY(0);
             opacity: 1;
             visibility: visible;
         }
-        
+
         /* Chatbot Header */
         .chatbot-header {
             background: rgba(0, 212, 255, 0.1);
@@ -72,22 +81,32 @@
             display: flex;
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 10px;
         }
-        
-        .chatbot-header img {
-            width: 40px;
-            height: 40px;
-            margin-right: 10px;
-            border-radius: 50%;
-        }
-        
+
         .chatbot-header h3 {
             color: #00d4ff;
             font-size: 16px;
             margin: 0;
+            flex: 1;
         }
-        
-        /* Chat Messages Area */
+
+        #closeChatbot {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        #closeChatbot:hover {
+            color: #00d4ff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Chat Messages */
         .chat-messages {
             flex: 1;
             padding: 15px;
@@ -96,8 +115,7 @@
             flex-direction: column;
             gap: 10px;
         }
-        
-        /* Message Styles */
+
         .message {
             max-width: 80%;
             padding: 10px 15px;
@@ -106,37 +124,45 @@
             animation: fadeIn 0.3s ease;
             position: relative;
             line-height: 1.5;
+            overflow-wrap: anywhere;
         }
-        
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        
+
         .bot-message {
             align-self: flex-start;
             background: rgba(255, 255, 255, 0.1);
             color: #fff;
             border-bottom-left-radius: 5px;
         }
-        
+
         .user-message {
             align-self: flex-end;
             background: rgba(0, 212, 255, 0.2);
             color: #fff;
             border-bottom-right-radius: 5px;
         }
-        
-        /* Chat Input Area */
+
+        /* Chat Input */
         .chat-input {
             display: flex;
             padding: 15px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             background: rgba(15, 15, 35, 0.8);
         }
-        
+
         .chat-input input {
             flex: 1;
+            min-width: 0;
             padding: 12px 15px;
             border: none;
             border-radius: 25px;
@@ -144,15 +170,16 @@
             color: #fff;
             font-family: 'Inter', sans-serif;
         }
-        
+
         .chat-input input:focus {
-            outline: none;
+            outline: 2px solid #00d4ff;
             background: rgba(255, 255, 255, 0.15);
         }
-        
+
         .chat-input button {
             width: 40px;
             height: 40px;
+            flex-shrink: 0;
             border: none;
             background: #00d4ff;
             color: white;
@@ -161,11 +188,11 @@
             cursor: pointer;
             transition: background 0.3s ease;
         }
-        
+
         .chat-input button:hover {
             background: #0099cc;
         }
-        
+
         /* Quick Suggestions */
         .quick-suggestions {
             display: flex;
@@ -175,7 +202,7 @@
             background: rgba(15, 15, 35, 0.8);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
-        
+
         .suggestion-chip {
             padding: 8px 15px;
             background: rgba(0, 212, 255, 0.1);
@@ -184,14 +211,15 @@
             font-size: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
+            border: none;
         }
-        
+
         .suggestion-chip:hover {
             background: rgba(0, 212, 255, 0.2);
             transform: translateY(-2px);
         }
-        
-        /* Typing indicator */
+
+        /* Typing Indicator */
         .typing-indicator {
             display: flex;
             align-self: flex-start;
@@ -202,7 +230,7 @@
             color: #ccc;
             font-size: 12px;
         }
-        
+
         .typing-indicator span {
             height: 8px;
             width: 8px;
@@ -213,21 +241,25 @@
             opacity: 0.6;
             animation: typing 1.5s infinite;
         }
-        
+
         .typing-indicator span:nth-child(2) {
             animation-delay: 0.2s;
         }
-        
+
         .typing-indicator span:nth-child(3) {
             animation-delay: 0.4s;
         }
-        
+
         @keyframes typing {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
         }
-        
-        /* Responsive adjustments */
+
+        /* Responsive */
         @media (max-width: 480px) {
             .chatbot-container {
                 width: 90%;
@@ -236,7 +268,7 @@
                 height: 70%;
                 bottom: 80px;
             }
-            
+
             .chatbot-toggle {
                 right: 20px;
                 bottom: 20px;
@@ -244,128 +276,160 @@
         }
     </style>
 </head>
+
 <body>
-    <!-- Your existing HTML content remains unchanged -->
-    
-    <!-- Add the chatbot elements at the end of the body -->
-    <div class="chatbot-toggle" id="chatbotToggle">
+
+    <!-- Chatbot Toggle Button -->
+    <button class="chatbot-toggle" id="chatbotToggle"
+        aria-label="Open chatbot" aria-expanded="false">
         <i class="fas fa-robot"></i>
-    </div>
-    
+    </button>
+
+    <!-- Chatbot Container -->
     <div class="chatbot-container" id="chatbotContainer">
+
         <div class="chatbot-header">
-            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #00d4ff, #0099cc); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 10px;">
+            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #00d4ff, #0099cc); border-radius: 50%; display: flex; justify-content: center; align-items: center;">
                 <i class="fas fa-shield-alt" style="color: white; font-size: 20px;"></i>
             </div>
+
             <h3>EduSafe Assistant</h3>
+
+            <button id="closeChatbot" aria-label="Close chatbot">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
-        
-        <div class="chat-messages" id="chatMessages">
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
             <div class="message bot-message">
                 Hello! I'm EduSafe Assistant. How can I help you with disaster preparedness today?
             </div>
         </div>
-        
+
         <div class="quick-suggestions">
-            <div class="suggestion-chip" data-query="earthquake">Earthquake Safety</div>
-            <div class="suggestion-chip" data-query="fire">Fire Safety</div>
-            <div class="suggestion-chip" data-query="emergency kit">Emergency Kit</div>
+            <button class="suggestion-chip" data-query="earthquake">Earthquake Safety</button>
+            <button class="suggestion-chip" data-query="fire">Fire Safety</button>
+            <button class="suggestion-chip" data-query="emergency kit">Emergency Kit</button>
         </div>
-        
+
         <div class="chat-input">
-            <input type="text" id="userInput" placeholder="Type your question here...">
-            <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+            <input type="text" id="userInput"
+                placeholder="Type your question here..."
+                aria-label="Type your message">
+
+            <button id="sendMessage" aria-label="Send message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
         </div>
+
     </div>
 
     <script>
-        // Your existing JavaScript remains unchanged
-        
-        // Chatbot functionality
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
+
             const chatbotToggle = document.getElementById('chatbotToggle');
             const chatbotContainer = document.getElementById('chatbotContainer');
+            const closeChatbot = document.getElementById('closeChatbot');
             const chatMessages = document.getElementById('chatMessages');
             const userInput = document.getElementById('userInput');
             const sendMessage = document.getElementById('sendMessage');
             const suggestionChips = document.querySelectorAll('.suggestion-chip');
-            
-            // Toggle chatbot visibility
-            chatbotToggle.addEventListener('click', function() {
-                chatbotContainer.classList.toggle('active');
+
+            // Open chatbot
+            chatbotToggle.addEventListener('click', function () {
+                chatbotContainer.classList.add('active');
+                chatbotToggle.setAttribute('aria-expanded', 'true');
+                userInput.focus();
             });
-            
-            // Send message function
+
+            // Close chatbot
+            closeChatbot.addEventListener('click', function () {
+                chatbotContainer.classList.remove('active');
+                chatbotToggle.setAttribute('aria-expanded', 'false');
+                chatbotToggle.focus();
+            });
+
+            // Send message
             function sendUserMessage() {
                 const message = userInput.value.trim();
-                if (message) {
-                    addMessage(message, 'user');
-                    userInput.value = '';
-                    respondToMessage(message);
-                }
+
+                if (!message) return;
+
+                addMessage(message, 'user');
+                userInput.value = '';
+                respondToMessage(message);
             }
-            
-            // Send message on button click
+
             sendMessage.addEventListener('click', sendUserMessage);
-            
-            // Send message on Enter key
-            userInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
+
+            userInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
                     sendUserMessage();
                 }
             });
-            
-            // Quick suggestion chips
-            suggestionChips.forEach(chip => {
-                chip.addEventListener('click', function() {
+
+            // Quick suggestions
+            suggestionChips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
                     const query = this.getAttribute('data-query');
+
                     addMessage(query, 'user');
                     respondToMessage(query);
                 });
             });
-            
-            // Add message to chat
+
+            // Add chat message safely
             function addMessage(text, sender) {
                 const messageDiv = document.createElement('div');
+
                 messageDiv.classList.add('message', `${sender}-message`);
                 messageDiv.textContent = text;
+
                 chatMessages.appendChild(messageDiv);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
-            
-            // Show typing indicator
+
+            // Typing indicator
             function showTypingIndicator() {
                 const typingDiv = document.createElement('div');
+
                 typingDiv.classList.add('typing-indicator');
-                typingDiv.innerHTML = 'EduSafe is typing<span></span><span></span><span></span>';
+                typingDiv.textContent = 'EduSafe is typing';
+
+                for (let i = 0; i < 3; i++) {
+                    typingDiv.appendChild(document.createElement('span'));
+                }
+
                 typingDiv.id = 'typingIndicator';
                 chatMessages.appendChild(typingDiv);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
-            
-            // Remove typing indicator
+
             function removeTypingIndicator() {
                 const typingIndicator = document.getElementById('typingIndicator');
+
                 if (typingIndicator) {
                     typingIndicator.remove();
                 }
             }
-            
-            // Chatbot response logic
+
+            // Rule-based chatbot responses
             function respondToMessage(message) {
                 showTypingIndicator();
-                
-                // Simulate thinking delay
-                setTimeout(() => {
+
+                setTimeout(function () {
                     removeTypingIndicator();
-                    
+
                     const lowerMessage = message.toLowerCase();
                     let response = '';
-                    
-                    // Define responses based on keywords
-                    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+
+                    if (
+                        lowerMessage.includes('hello') ||
+                        lowerMessage.includes('hi') ||
+                        lowerMessage.includes('hey')
+                    ) {
                         response = "Hello! How can I assist with disaster preparedness today?";
-                    } 
+                    }
                     else if (lowerMessage.includes('earthquake')) {
                         response = "During an earthquake: DROP, COVER, and HOLD ON. Move away from windows and heavy objects. If outdoors, move to an open area. After shaking stops, check for injuries and evacuate if necessary.";
                     }
@@ -373,38 +437,40 @@
                         response = "If a fire occurs: GET OUT, STAY OUT, and CALL FOR HELP. Crawl low under smoke. Feel closed doors before opening. Use stairs, not elevators. Have working smoke alarms on every level.";
                     }
                     else if (lowerMessage.includes('flood')) {
-                        response = "Move to higher ground immediately during flooding. Avoid walking or driving through flood waters. Evacuate when advised by authorities. Just 6 inches of water can knock you down.";
+                        response = "Move to higher ground immediately during flooding. Avoid walking or driving through flood waters. Evacuate when advised by authorities. Never enter floodwater on foot or in a vehicle.";
                     }
                     else if (lowerMessage.includes('hurricane')) {
-                        response = "Secure your home, cover windows, and bring outdoor furniture inside. Evacuate if advised. Have a supply kit ready with food, water, and medications for at least 3 days.";
+                        response = "Secure your home, cover windows, and bring outdoor furniture inside. Evacuate if advised. Have a supply kit ready with food, water, and medications.";
                     }
                     else if (lowerMessage.includes('tornado')) {
-                        response = "Go to a basement, storm cellar, or the lowest building level. Get under sturdy furniture and protect your head. If outdoors with no shelter, lie flat in a ditch and cover your head.";
+                        response = "Go to a basement, storm cellar, or the lowest building level. Get under sturdy furniture and protect your head. If outdoors with no shelter, seek a nearby sturdy building.";
                     }
-                    else if (lowerMessage.includes('emergency kit') || lowerMessage.includes('supply')) {
-                        response = "Your emergency kit should include: water (1 gallon per person per day), non-perishable food, flashlight, batteries, first aid kit, medications, multi-tool, sanitation supplies, important documents, cell phone with charger, emergency contact information, and cash.";
+                    else if (
+                        lowerMessage.includes('emergency kit') ||
+                        lowerMessage.includes('supply')
+                    ) {
+                        response = "Your emergency kit should include drinking water, non-perishable food, flashlight, batteries, first aid kit, essential medications, sanitation supplies, important documents, phone charger, emergency contacts, and cash.";
                     }
                     else if (lowerMessage.includes('thank')) {
                         response = "You're welcome! Stay safe and prepared.";
                     }
-                    else if (lowerMessage.includes('bye') || lowerMessage.includes('goodbye')) {
+                    else if (
+                        lowerMessage.includes('bye') ||
+                        lowerMessage.includes('goodbye')
+                    ) {
                         response = "Goodbye! Remember: preparedness saves lives.";
                     }
                     else {
-                        response = "I specialize in disaster preparedness. You can ask me about earthquake safety, fire evacuation, emergency kits, or other disaster-related topics.";
+                        response = "I specialize in disaster preparedness. You can ask me about earthquake safety, fire evacuation, floods, tornadoes, or emergency kits.";
                     }
-                    
+
                     addMessage(response, 'bot');
-                }, 1000 + Math.random() * 1000); // Random delay between 1-2 seconds
+
+                }, 1200);
             }
-            
-            // Auto-open chatbot after a delay
-            setTimeout(() => {
-                if (!chatbotContainer.classList.contains('active')) {
-                    chatbotContainer.classList.add('active');
-                }
-            }, 3000);
+
         });
     </script>
+
 </body>
 </html>

@@ -1,55 +1,70 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DisasterTrack: Campus Shield</title>
-    
-    <!-- Tailwind CSS for styling -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Leaflet CSS & JS for the map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-    <!-- Leaflet Routing Machine for drawing routes -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css">
+
     <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
-        /* Custom styles to match the design */
         body {
             font-family: 'Inter', sans-serif;
             overflow: hidden;
         }
-        .leaflet-routing-container {
-            display: none; /* Hide the default routing instructions panel */
+
+        #map {
+            min-height: 100vh;
         }
+
+        .leaflet-routing-container {
+            display: none;
+        }
+
         .marker-label {
-            background-color: rgba(255, 255, 255, 0.8);
-            color: black;
-            padding: 2px 6px;
-            border-radius: 4px;
+            background: rgba(255,255,255,.9);
+            color: #111827;
+            padding: 3px 7px;
+            border-radius: 5px;
             font-size: 12px;
             white-space: nowrap;
             border: 1px solid #bbb;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
+
         .legend {
-            background-color: rgba(255, 255, 255, 0.9);
+            background: rgba(255,255,255,.95);
             padding: 10px;
             border-radius: 8px;
             color: #333;
             border: 1px solid #ccc;
-            box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+            box-shadow: 0 1px 5px rgba(0,0,0,.2);
         }
+
         .legend-item {
             display: flex;
             align-items: center;
             margin-bottom: 5px;
         }
+
         .legend-icon {
             width: 20px;
             height: 20px;
@@ -60,130 +75,344 @@
             font-weight: bold;
             color: white;
         }
+
         @keyframes pulse {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+            0% {
+                box-shadow: 0 0 0 0 rgba(239,68,68,.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(239,68,68,0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(239,68,68,0);
+            }
         }
+
         .pulse-danger {
             animation: pulse 2s infinite;
         }
-        /* Style for the map layer control */
+
         .leaflet-control-layers {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255,255,255,.95);
             border-radius: 8px;
-            box-shadow: 0 1px 5px rgba(0,0,0,0.2);
         }
-        /* Style for selected marker for routing */
+
         .marker-selected > div {
-             box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.8) !important;
-             transform: scale(1.1);
+            box-shadow: 0 0 0 4px rgba(59,130,246,.8) !important;
+            transform: scale(1.1);
+        }
+
+        .modal-content {
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: calc(100% - 24px);
+                right: 12px;
+                top: 100px;
+                max-height: calc(100vh - 120px);
+                overflow-y: auto;
+            }
+
+            .header-title {
+                display: none;
+            }
+
+            #search-input {
+                width: 150px;
+            }
         }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800 flex h-screen">
 
-    <!-- Main Container -->
-    <div class="flex flex-1 relative">
-        <!-- Map Container -->
-        <div id="map" class="flex-1 h-full"></div>
+<body class="bg-gray-100 text-gray-800">
 
-        <!-- Header -->
-        <div class="absolute top-0 left-0 w-full p-4 z-10 flex justify-between items-center pointer-events-none">
-            <div class="bg-white bg-opacity-90 p-3 rounded-lg shadow-lg">
-                <h1 class="text-xl font-bold text-gray-900">SIH 2025 DisasterTrack: Campus Shield</h1>
+    <div class="flex h-screen relative">
+
+        <!-- MAP -->
+        <div id="map" class="flex-1"></div>
+
+        <!-- HEADER -->
+        <div class="absolute top-0 left-0 w-full p-4 z-[1000]
+                    flex justify-between items-center pointer-events-none">
+
+            <div class="header-title bg-white bg-opacity-95 p-3 rounded-lg shadow-lg">
+                <h1 class="text-xl font-bold text-gray-900">
+                    SIH 2025 DisasterTrack: Campus Shield
+                </h1>
             </div>
-             <div class="bg-white bg-opacity-90 p-3 rounded-lg shadow-lg flex items-center pointer-events-auto">
+
+            <div class="bg-white bg-opacity-95 p-3 rounded-lg shadow-lg
+                        flex items-center pointer-events-auto">
                 <i class="fas fa-search mr-2 text-gray-400"></i>
-                <input type="text" id="search-input" placeholder="Search by Name / ID" class="bg-transparent border-none text-gray-800 placeholder-gray-500 focus:outline-none">
+                <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search Name / ID"
+                    class="bg-transparent border-none text-gray-800
+                           focus:outline-none">
             </div>
         </div>
 
-        <!-- Right Sidebar -->
-        <div class="absolute top-24 right-4 w-72 z-[1000] flex flex-col space-y-4">
-            <!-- User List -->
-            <div id="user-list-container" class="bg-white bg-opacity-95 p-4 rounded-lg shadow-lg">
-                 <div class="flex justify-between items-center mb-3">
-                    <h2 class="text-lg font-semibold text-gray-900">Online Users</h2>
-                    <div class="flex -space-x-2" id="user-icons">
-                        <!-- User icons will be dynamically inserted here -->
-                    </div>
-                 </div>
-                 <div id="user-list" class="space-y-2 max-h-40 overflow-y-auto">
-                     <!-- User items will be dynamically inserted here -->
-                 </div>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="bg-white bg-opacity-95 p-4 rounded-lg shadow-lg grid grid-cols-2 gap-3">
-                <button class="bg-red-600 hover:bg-red-700 text-white p-2 rounded-md text-sm font-medium flex items-center justify-center"><i class="fas fa-bullhorn mr-2"></i>Broadcast Alert</button>
-                <button class="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-md text-sm font-medium flex items-center justify-center"><i class="fas fa-check-circle mr-2"></i>Check-in Status</button>
-                <button class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-md text-sm font-medium flex items-center justify-center"><i class="fas fa-shield-alt mr-2"></i>Safe Zone Mgmt</button>
-                <button class="bg-gray-500 hover:bg-gray-600 text-white p-2 rounded-md text-sm font-medium flex items-center justify-center"><i class="fas fa-history mr-2"></i>Historical Data</button>
-            </div>
-            
-            <!-- Recent Alerts -->
+        <!-- SIDEBAR -->
+        <div class="sidebar absolute top-24 right-4 w-72 z-[1000]
+                    flex flex-col space-y-4">
+
+            <!-- CAMPUS USERS -->
             <div class="bg-white bg-opacity-95 p-4 rounded-lg shadow-lg">
-                <h2 class="text-lg font-semibold text-gray-900 mb-3">Recent Alerts</h2>
-                <div id="recent-alerts" class="space-y-2 text-sm max-h-32 overflow-y-auto">
-                   <!-- Alerts will be inserted here -->
+
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-lg font-semibold text-gray-900">
+                        Campus Users
+                    </h2>
+
+                    <span id="user-count"
+                        class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        0
+                    </span>
+                </div>
+
+                <p class="text-xs text-gray-500 mb-3">
+                    Users currently available in the database.
+                </p>
+
+                <div id="user-list"
+                    class="space-y-2 max-h-40 overflow-y-auto text-sm">
+                    <p class="text-gray-500">Connecting to database...</p>
+                </div>
+
+                <div id="user-icons" class="flex -space-x-2 mt-3"></div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="bg-white bg-opacity-95 p-4 rounded-lg shadow-lg
+                        grid grid-cols-2 gap-3">
+
+                <button id="broadcast-btn"
+                    class="bg-red-600 hover:bg-red-700 text-white p-2
+                           rounded-md text-sm font-medium">
+                    <i class="fas fa-bullhorn mr-1"></i>
+                    Broadcast Alert
+                </button>
+
+                <button id="checkin-btn"
+                    class="bg-blue-600 hover:bg-blue-700 text-white p-2
+                           rounded-md text-sm font-medium">
+                    <i class="fas fa-check-circle mr-1"></i>
+                    Check-in Status
+                </button>
+
+                <button id="safe-zone-btn"
+                    class="bg-gray-600 hover:bg-gray-700 text-white p-2
+                           rounded-md text-sm font-medium">
+                    <i class="fas fa-shield-alt mr-1"></i>
+                    Safe Zone
+                </button>
+
+                <button id="history-btn"
+                    class="bg-gray-600 hover:bg-gray-700 text-white p-2
+                           rounded-md text-sm font-medium">
+                    <i class="fas fa-history mr-1"></i>
+                    Historical Data
+                </button>
+            </div>
+
+            <!-- RECENT ALERTS -->
+            <div class="bg-white bg-opacity-95 p-4 rounded-lg shadow-lg">
+
+                <h2 class="text-lg font-semibold text-gray-900 mb-3">
+                    Recent Alerts
+                </h2>
+
+                <div id="recent-alerts"
+                    class="space-y-2 text-sm max-h-32 overflow-y-auto">
+
+                    <p class="text-gray-500">
+                        No recent alerts available.
+                    </p>
+
                 </div>
             </div>
+
         </div>
-        
-        <!-- Bottom Alert -->
-        <div id="bottom-alert" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-black p-3 rounded-lg shadow-lg z-10 hidden items-center">
+
+        <!-- BOTTOM WARNING -->
+        <div id="bottom-alert"
+            class="absolute bottom-4 left-1/2 -translate-x-1/2
+                   bg-yellow-400 text-black p-3 rounded-lg shadow-lg
+                   z-[1000] hidden items-center">
+
             <i class="fas fa-exclamation-triangle mr-3"></i>
             <span id="bottom-alert-text"></span>
         </div>
 
-        <!-- Broadcast Message Banner -->
-        <div id="broadcast-banner" class="hidden absolute top-20 left-1/2 -translate-x-1/2 bg-red-600 text-white p-4 rounded-lg shadow-2xl z-[1500] w-full max-w-4xl text-center">
+        <!-- BROADCAST BANNER -->
+        <div id="broadcast-banner"
+            class="hidden absolute top-20 left-1/2 -translate-x-1/2
+                   bg-red-600 text-white p-4 rounded-lg shadow-2xl
+                   z-[1500] w-full max-w-4xl text-center">
+
             <h3 class="text-xl font-bold mb-2">URGENT ALERT</h3>
+
             <p id="broadcast-message" class="text-lg"></p>
-            <button id="close-broadcast" class="absolute top-2 right-3 text-2xl">&times;</button>
+
+            <button id="close-broadcast"
+                class="absolute top-2 right-3 text-2xl">
+                &times;
+            </button>
         </div>
+
     </div>
 
-    <!-- Status Change Modal -->
-    <div id="status-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-[2000]">
-        <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm">
+    <!-- GENERAL INFORMATION MODAL -->
+    <div id="info-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-60
+               flex items-center justify-center z-[2000] p-4">
+
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl
+                    w-full max-w-lg">
+
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-900">Change Status for <span id="modal-user-name" class="text-blue-600"></span></h2>
-                <button id="close-modal-btn" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+                <h2 id="info-modal-title"
+                    class="text-xl font-bold text-gray-900">
+                    Information
+                </h2>
+
+                <button id="close-info-modal"
+                    class="text-gray-500 hover:text-gray-800 text-2xl">
+                    &times;
+                </button>
             </div>
-            <p class="text-gray-600 mb-6">Select a new status for the user.</p>
-            <div class="grid grid-cols-3 gap-4">
-                <button data-status="Safe" class="status-change-btn text-white bg-green-600 hover:bg-green-700 p-3 rounded-md font-medium flex items-center justify-center"><i class="fas fa-check-circle mr-2"></i>Safe</button>
-                <button data-status="Assistance" class="status-change-btn text-white bg-yellow-500 hover:bg-yellow-600 p-3 rounded-md font-medium flex items-center justify-center"><i class="fas fa-exclamation-circle mr-2"></i>Assistance</button>
-                <button data-status="Danger" class="status-change-btn text-white bg-red-600 hover:bg-red-700 p-3 rounded-md font-medium flex items-center justify-center"><i class="fas fa-exclamation-triangle mr-2"></i>Danger</button>
+
+            <div id="info-modal-content" class="text-gray-700 text-sm">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STATUS MODAL -->
+    <div id="status-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-60
+               flex items-center justify-center z-[2000] p-4">
+
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl
+                    w-full max-w-sm">
+
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">
+                    Change User Status
+                </h2>
+
+                <button id="close-status-modal"
+                    class="text-gray-500 text-2xl">
+                    &times;
+                </button>
+            </div>
+
+            <p class="text-gray-600 mb-4">
+                User: <strong id="modal-user-name"></strong>
+            </p>
+
+            <div class="grid grid-cols-1 gap-3">
+
+                <button data-status="Safe"
+                    class="status-change-btn bg-green-600 hover:bg-green-700
+                           text-white p-3 rounded-md">
+                    <i class="fas fa-check-circle mr-2"></i>Safe
+                </button>
+
+                <button data-status="Assistance"
+                    class="status-change-btn bg-yellow-500 hover:bg-yellow-600
+                           text-white p-3 rounded-md">
+                    <i class="fas fa-exclamation-circle mr-2"></i>Assistance
+                </button>
+
+                <button data-status="Danger"
+                    class="status-change-btn bg-red-600 hover:bg-red-700
+                           text-white p-3 rounded-md">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Danger
+                </button>
+
             </div>
         </div>
     </div>
 
-    <!-- Broadcast Alert Modal -->
-    <div id="broadcast-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-[2000]">
+    <!-- BROADCAST MODAL -->
+    <div id="broadcast-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-60
+               flex items-center justify-center z-[2000] p-4">
+
         <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg">
+
             <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold text-gray-900">Broadcast New Alert</h2>
-                <button id="close-broadcast-modal-btn" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+                <h2 class="text-xl font-bold text-gray-900">
+                    Broadcast New Alert
+                </h2>
+
+                <button id="close-broadcast-modal"
+                    class="text-gray-500 text-2xl">
+                    &times;
+                </button>
             </div>
-            <p class="text-gray-600 mb-4">This message will be sent to all active users immediately.</p>
-            <textarea id="broadcast-input" class="w-full p-2 border border-gray-300 rounded-md" rows="4" placeholder="Enter your alert message..."></textarea>
+
+            <p class="text-gray-600 mb-4">
+                This message will be stored in the connected alert record
+                and displayed to connected users.
+            </p>
+
+            <textarea id="broadcast-input"
+                class="w-full p-3 border border-gray-300 rounded-md"
+                rows="4"
+                maxlength="500"
+                placeholder="Enter your alert message..."></textarea>
+
+            <p id="broadcast-error"
+                class="text-red-600 text-sm mt-2 hidden"></p>
+
             <div class="flex justify-end mt-4">
-                <button id="send-broadcast-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-md">Send Alert</button>
+                <button id="send-broadcast-btn"
+                    class="bg-red-600 hover:bg-red-700 text-white
+                           font-bold py-2 px-6 rounded-md">
+                    Send Alert
+                </button>
             </div>
+
         </div>
     </div>
 
-
-    <!-- Firebase SDK -->
+    <!-- FIREBASE AND APPLICATION LOGIC -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-        // --- CONFIGURATION ---
+        import { initializeApp }
+            from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+        import {
+            getFirestore,
+            collection,
+            onSnapshot,
+            doc,
+            updateDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        import {
+            getAuth,
+            signInAnonymously
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+
+        // ==========================================
+        // FIREBASE CONFIGURATION
+        // ==========================================
+
         const firebaseConfig = {
             apiKey: "AIzaSyA7nG22SGJ7WTG_H2zrqEwl10hcUkGDGe0",
             authDomain: "sih2025-campus-shield.firebaseapp.com",
@@ -192,426 +421,1260 @@
             messagingSenderId: "683607939751",
             appId: "1:683607939751:web:ca4b95a2f525467c6ad982"
         };
-        
-        // --- INITIALIZATION ---
-        let db;
+
+        let db = null;
+        let firebaseReady = false;
+
+
+        // ==========================================
+        // INITIALIZE FIREBASE
+        // ==========================================
+
         try {
+
             const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
             const auth = getAuth(app);
+
+            db = getFirestore(app);
+
             await signInAnonymously(auth);
-            console.log("Firebase initialized and user signed in anonymously.");
+
+            firebaseReady = true;
+
+            console.log("Firebase connection successful.");
+
         } catch (error) {
+
             console.error("Firebase initialization failed:", error);
-            if (error.code === 'auth/configuration-not-found') {
-                alert("Firebase Connection Error:\n\n'Anonymous' sign-in is not enabled for this project.\n\nPlease go to your Firebase Console -> Authentication -> Sign-in method, and enable the 'Anonymous' provider, then refresh the page.");
-            } else {
-                alert("Could not connect to the database. Please check your Firebase configuration in the code.");
-            }
+
+            db = null;
+            firebaseReady = false;
+
         }
 
-        // --- MAP SETUP ---
+
+        // ==========================================
+        // MAP CONFIGURATION
+        // ==========================================
+
         const initialCoords = [26.853, 75.805];
-        const map = L.map('map', { zoomControl: false }).setView(initialCoords, 16); // Centered on a campus-like area in Jaipur
-        
-        const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
-        });
-        
-        const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        	attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-        });
 
-        streetLayer.addTo(map); // Default layer
+        const map = L.map("map", {
+            zoomControl: false
+        }).setView(initialCoords, 16);
 
-        const baseMaps = {
-            "Street": streetLayer,
-            "Satellite": satelliteLayer
-        };
+        L.control.zoom({
+            position: "bottomright"
+        }).addTo(map);
 
-        L.control.layers(baseMaps).addTo(map);
-        
-        // --- DATA & STATE ---
+
+        const streetLayer = L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution:
+                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }
+        );
+
+        const satelliteLayer = L.tileLayer(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+            {
+                attribution: "Tiles &copy; Esri and GIS User Community"
+            }
+        );
+
+        streetLayer.addTo(map);
+
+        L.control.layers({
+            "Street View": streetLayer,
+            "Satellite View": satelliteLayer
+        }).addTo(map);
+
+
+        // ==========================================
+        // APPLICATION STATE
+        // ==========================================
+
         const markers = {};
-        let allUsersData = []; // Cache for user data for search
-        let routingControl = null;
-        let routeStartPoint = null; // For two-click routing
-        const safeZone = {
-            center: [26.8535, 75.806],
-            radius: 150 // in meters
-        };
 
-        // --- UI ELEMENTS ---
-        const userListEl = document.getElementById('user-list');
-        const userIconsEl = document.getElementById('user-icons');
-        const recentAlertsEl = document.getElementById('recent-alerts');
-        const bottomAlertEl = document.getElementById('bottom-alert');
-        const bottomAlertTextEl = document.getElementById('bottom-alert-text');
-        const searchInput = document.getElementById('search-input');
-        
-        // Modal UI Elements
-        const statusModalEl = document.getElementById('status-modal');
-        const modalUserNameEl = document.getElementById('modal-user-name');
-        const closeModalBtn = document.getElementById('close-modal-btn');
+        let allUsersData = [];
+
         let selectedUserId = null;
 
-        // Broadcast UI Elements
-        const broadcastBtn = document.querySelector('button.bg-red-600');
-        const broadcastModalEl = document.getElementById('broadcast-modal');
-        const closeBroadcastModalBtn = document.getElementById('close-broadcast-modal-btn');
-        const sendBroadcastBtn = document.getElementById('send-broadcast-btn');
-        const broadcastInput = document.getElementById('broadcast-input');
-        const broadcastBanner = document.getElementById('broadcast-banner');
-        const broadcastMessageEl = document.getElementById('broadcast-message');
-        const closeBroadcastBannerBtn = document.getElementById('close-broadcast');
+        let routeStartPoint = null;
+
+        let routingControl = null;
+
+        const safeZone = {
+            name: "Campus Safe Zone A",
+            center: [26.8535, 75.806],
+            radius: 150
+        };
 
 
-        // --- MAP VISUALS ---
-        // Safe Zone Circle
-        L.circle(safeZone.center, {
+        // ==========================================
+        // UI ELEMENT REFERENCES
+        // ==========================================
+
+        const userListEl = document.getElementById("user-list");
+        const userIconsEl = document.getElementById("user-icons");
+        const userCountEl = document.getElementById("user-count");
+
+        const recentAlertsEl = document.getElementById("recent-alerts");
+
+        const searchInput = document.getElementById("search-input");
+
+        const bottomAlertEl = document.getElementById("bottom-alert");
+        const bottomAlertTextEl = document.getElementById("bottom-alert-text");
+
+        const infoModalEl = document.getElementById("info-modal");
+        const infoModalTitleEl = document.getElementById("info-modal-title");
+        const infoModalContentEl = document.getElementById("info-modal-content");
+
+        const statusModalEl = document.getElementById("status-modal");
+        const modalUserNameEl = document.getElementById("modal-user-name");
+
+        const broadcastModalEl = document.getElementById("broadcast-modal");
+        const broadcastInput = document.getElementById("broadcast-input");
+        const broadcastErrorEl = document.getElementById("broadcast-error");
+        const sendBroadcastBtn = document.getElementById("send-broadcast-btn");
+
+        const broadcastBanner = document.getElementById("broadcast-banner");
+        const broadcastMessageEl = document.getElementById("broadcast-message");
+
+
+        // ==========================================
+        // HELPER FUNCTIONS
+        // ==========================================
+
+        function showInfoModal(title, content) {
+
+            infoModalTitleEl.textContent = title;
+
+            infoModalContentEl.replaceChildren();
+
+            if (typeof content === "string") {
+                const paragraph = document.createElement("p");
+                paragraph.textContent = content;
+                infoModalContentEl.appendChild(paragraph);
+            } else {
+                infoModalContentEl.appendChild(content);
+            }
+
+            infoModalEl.classList.remove("hidden");
+        }
+
+
+        function closeInfoModal() {
+            infoModalEl.classList.add("hidden");
+        }
+
+
+        function showDatabaseUnavailable() {
+
+            const message = document.createElement("div");
+
+            message.className =
+                "bg-yellow-50 border border-yellow-200 rounded-lg p-4";
+
+            const heading = document.createElement("p");
+            heading.className = "font-semibold text-yellow-800";
+            heading.textContent = "Database unavailable";
+
+            const description = document.createElement("p");
+            description.className = "mt-2 text-yellow-700";
+
+            description.textContent =
+                "Live user and alert data cannot be loaded. Please check Firebase authentication and Firestore permissions.";
+
+            message.append(heading, description);
+
+            return message;
+        }
+
+
+        function showEmptyMessage(message) {
+
+            const paragraph = document.createElement("p");
+
+            paragraph.className = "text-gray-500 text-sm py-2";
+
+            paragraph.textContent = message;
+
+            return paragraph;
+        }
+
+
+        function showError(message) {
+
+            const error = document.createElement("p");
+
+            error.className =
+                "text-red-600 text-sm mt-2";
+
+            error.textContent = message;
+
+            return error;
+        }
+
+
+        function formatTime(timestamp) {
+
+            if (!timestamp) {
+                return "Time unavailable";
+            }
+
+            let date;
+
+            if (typeof timestamp.toDate === "function") {
+                date = timestamp.toDate();
+            } else {
+                date = new Date(timestamp);
+            }
+
+            if (Number.isNaN(date.getTime())) {
+                return "Time unavailable";
+            }
+
+            return date.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+
+        function isValidUser(user) {
+
+            return Boolean(
+                user &&
+                user.id &&
+                typeof user.name === "string" &&
+                user.location &&
+                Number.isFinite(Number(user.location.latitude)) &&
+                Number.isFinite(Number(user.location.longitude)) &&
+                Number(user.location.latitude) >= -90 &&
+                Number(user.location.latitude) <= 90 &&
+                Number(user.location.longitude) >= -180 &&
+                Number(user.location.longitude) <= 180
+            );
+        }
+
+
+        // ==========================================
+        // SAFE ZONE
+        // ==========================================
+
+        const safeZoneCircle = L.circle(safeZone.center, {
             radius: safeZone.radius,
-            color: '#22c55e',
-            fillColor: '#22c55e',
+            color: "#22c55e",
+            fillColor: "#22c55e",
             fillOpacity: 0.2
-        }).bindPopup("<b>Safe Zone</b>").addTo(map);
+        }).addTo(map);
 
-        // Map Legend
-        const legend = L.control({position: 'bottomleft'});
-        legend.onAdd = function (map) {
-            const div = L.DomUtil.create('div', 'legend');
+        const safeZonePopup = document.createElement("div");
+
+        const safeZoneHeading = document.createElement("strong");
+        safeZoneHeading.textContent = safeZone.name;
+
+        const safeZoneDescription = document.createElement("p");
+        safeZoneDescription.textContent =
+            "Designated safe-zone area shown on this map.";
+
+        safeZonePopup.append(
+            safeZoneHeading,
+            safeZoneDescription
+        );
+
+        safeZoneCircle.bindPopup(safeZonePopup);
+
+
+        // ==========================================
+        // MAP LEGEND
+        // ==========================================
+
+        const legend = L.control({
+            position: "bottomleft"
+        });
+
+        legend.onAdd = function () {
+
+            const div = L.DomUtil.create("div", "legend");
+
             div.innerHTML = `
                 <h4 class="font-bold mb-2">Legend</h4>
-                <div class="legend-item"><div class="legend-icon bg-blue-600">T</div> Teacher</div>
-                <div class="legend-item"><div class="legend-icon bg-blue-600">S</div> Student</div>
+
+                <div class="legend-item">
+                    <div class="legend-icon bg-blue-600">T</div>
+                    Teacher
+                </div>
+
+                <div class="legend-item">
+                    <div class="legend-icon bg-blue-600">S</div>
+                    Student
+                </div>
+
                 <br>
-                <div class="legend-item"><div class="legend-icon" style="background: #22c55e;"></div> Safe</div>
-                <div class="legend-item"><div class="legend-icon" style="background: #facc15;"></div> Assistance</div>
-                <div class="legend-item"><div class="legend-icon" style="background: #ef4444;"></div> Danger</div>
+
+                <div class="legend-item">
+                    <div class="legend-icon" style="background:#22c55e;"></div>
+                    Safe
+                </div>
+
+                <div class="legend-item">
+                    <div class="legend-icon" style="background:#facc15;"></div>
+                    Assistance
+                </div>
+
+                <div class="legend-item">
+                    <div class="legend-icon" style="background:#ef4444;"></div>
+                    Danger
+                </div>
             `;
+
+            L.DomEvent.disableClickPropagation(div);
+
             return div;
         };
+
         legend.addTo(map);
 
-        // --- FUNCTIONS ---
+
+        // ==========================================
+        // SAFE USER MARKERS
+        // ==========================================
 
         function createCustomIcon(user) {
-            const statusColors = {
-                'Safe': '#22c55e',
-                'Assistance': '#facc15',
-                'Danger': '#ef4444'
+
+            const colors = {
+                Safe: "#22c55e",
+                Assistance: "#facc15",
+                Danger: "#ef4444"
             };
-            const color = statusColors[user.status] || '#6b7280';
-            const pulseClass = user.status === 'Danger' ? 'pulse-danger' : '';
-            
+
+            const color = colors[user.status] || "#6b7280";
+
+            const div = document.createElement("div");
+
+            div.className =
+                "relative flex items-center justify-center w-8 h-8 rounded-full text-white font-bold text-lg";
+
+            div.style.backgroundColor = color;
+            div.style.border = "2px solid white";
+            div.style.boxShadow = "0 1px 3px rgba(0,0,0,.4)";
+
+            if (user.status === "Danger") {
+                div.classList.add("pulse-danger");
+            }
+
+            div.textContent =
+                user.type === "teacher" ? "T" : "S";
+
             return L.divIcon({
-                html: `<div class="relative flex items-center justify-center w-8 h-8 rounded-full text-white font-bold text-lg ${pulseClass}" style="background-color: ${color}; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.4);">
-                           ${user.type === 'teacher' ? 'T' : 'S'}
-                       </div>`,
-                className: '',
+                html: div.outerHTML,
+                className: "",
                 iconSize: [32, 32],
                 iconAnchor: [16, 16]
             });
         }
 
-        function updateUser(user) {
-            const icon = createCustomIcon(user);
-            const latLng = [user.location.latitude, user.location.longitude];
+
+        function updateUserMarker(user) {
+
+            const latLng = [
+                Number(user.location.latitude),
+                Number(user.location.longitude)
+            ];
 
             if (markers[user.id]) {
-                // Update existing marker
-                markers[user.id].setLatLng(latLng).setIcon(icon);
-            } else {
-                // Create new marker
-                const marker = L.marker(latLng, { icon: icon }).addTo(map);
-                marker.bindTooltip(`<div class="marker-label">${user.name} - ${user.status}</div>`, {
-                    permanent: true,
-                    direction: 'top',
-                    offset: [0, -16]
-                });
 
-                // Add two-click routing logic to all markers
-                marker.on('click', (e) => {
-                    const clickedMarker = e.target;
-                    
-                    if (routeStartPoint === clickedMarker) {
-                        // User clicked the same marker again, so cancel.
-                        clickedMarker.getElement().classList.remove('marker-selected');
-                        routeStartPoint = null;
+                markers[user.id]
+                    .setLatLng(latLng)
+                    .setIcon(createCustomIcon(user));
+
+            } else {
+
+                const marker = L.marker(latLng, {
+                    icon: createCustomIcon(user)
+                }).addTo(map);
+
+                marker.on("click", function (event) {
+
+                    const clickedMarker = event.target;
+
+                    if (!routeStartPoint) {
+
+                        routeStartPoint = clickedMarker;
+
+                        if (clickedMarker.getElement()) {
+                            clickedMarker.getElement()
+                                .classList.add("marker-selected");
+                        }
+
                         return;
                     }
 
-                    if (!routeStartPoint) {
-                        // First click: set the start point
-                        routeStartPoint = clickedMarker;
-                        clickedMarker.getElement().classList.add('marker-selected');
+                    if (routeStartPoint === clickedMarker) {
 
-                        if (routingControl) {
-                            map.removeControl(routingControl);
-                            routingControl = null;
+                        if (clickedMarker.getElement()) {
+                            clickedMarker.getElement()
+                                .classList.remove("marker-selected");
                         }
-                    } else {
-                        // Second click: set the end point and draw the route
-                        const startLatLng = routeStartPoint.getLatLng();
-                        const endLatLng = clickedMarker.getLatLng();
 
-                        if (routingControl) {
-                            map.removeControl(routingControl);
-                        }
+                        routeStartPoint = null;
+
+                        return;
+                    }
+
+                    const start = routeStartPoint.getLatLng();
+                    const end = clickedMarker.getLatLng();
+
+                    if (routingControl) {
+                        map.removeControl(routingControl);
+                        routingControl = null;
+                    }
+
+                    if (window.L.Routing) {
 
                         routingControl = L.Routing.control({
-                            waypoints: [startLatLng, endLatLng],
+                            waypoints: [start, end],
                             routeWhileDragging: false,
-                            lineOptions: { styles: [{color: 'red', opacity: 1, weight: 5}] }
+                            show: false,
+                            addWaypoints: false,
+                            lineOptions: {
+                                styles: [{
+                                    color: "red",
+                                    opacity: 0.9,
+                                    weight: 5
+                                }]
+                            }
                         }).addTo(map);
 
-                        // Reset state
-                        routeStartPoint.getElement().classList.remove('marker-selected');
-                        routeStartPoint = null;
                     }
+
+                    if (routeStartPoint.getElement()) {
+                        routeStartPoint.getElement()
+                            .classList.remove("marker-selected");
+                    }
+
+                    routeStartPoint = null;
                 });
-                
-                marker.options.userData = user;
+
                 markers[user.id] = marker;
             }
-             markers[user.id].options.userData = user; // Always update user data
-        }
 
-        function updateUI(users, searchTerm = '') {
-            userListEl.innerHTML = '';
-            userIconsEl.innerHTML = '';
-            let studentsOutsideSafeZone = 0;
+            markers[user.id].options.userData = user;
 
-            const lowerCaseSearchTerm = searchTerm.toLowerCase();
-            const filteredUsers = users.filter(user => user.name.toLowerCase().includes(lowerCaseSearchTerm));
+            const popup = document.createElement("div");
 
-            const sortedUsers = filteredUsers.sort((a,b) => a.name.localeCompare(b.name));
+            const name = document.createElement("strong");
+            name.textContent = user.name;
 
-            sortedUsers.forEach(user => {
-                // Update user list on the right panel
-                const statusColors = { 'Safe': 'text-green-500', 'Assistance': 'text-yellow-500', 'Danger': 'text-red-500' };
-                const userItem = document.createElement('div');
-                userItem.className = 'flex items-center justify-between text-sm p-1 rounded-md hover:bg-gray-200 cursor-pointer';
-                userItem.innerHTML = `
-                    <span class="text-gray-700">${user.name}</span>
-                    <span class="font-semibold ${statusColors[user.status] || 'text-gray-500'}">${user.status}</span>
-                `;
-                // Add click listener to open status change modal
-                userItem.addEventListener('click', () => openStatusModal(user));
+            const type = document.createElement("p");
+            type.textContent =
+                "Role: " + (user.type || "Unknown");
 
-                userListEl.appendChild(userItem);
-            });
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + (user.status || "Unknown");
 
-            // Icons at the top should always show all users, not filtered
-            users.forEach(user => {
-                 // Update user icons
-                const userIcon = document.createElement('img');
-                userIcon.className = 'w-8 h-8 rounded-full border-2 border-white';
-                userIcon.src = `https://i.pravatar.cc/40?u=${user.id}`;
-                userIcon.title = user.name;
-                userIconsEl.appendChild(userIcon);
-            });
-            
-            const students = users.filter(u => u.type === 'student');
-            students.forEach(student => {
-                const studentPos = L.latLng(student.location.latitude, student.location.longitude);
-                const centerPos = L.latLng(safeZone.center[0], safeZone.center[1]);
-                if (studentPos.distanceTo(centerPos) > safeZone.radius) {
-                    studentsOutsideSafeZone++;
+            popup.append(name, type, status);
+
+            markers[user.id].bindPopup(popup);
+
+            markers[user.id].bindTooltip(
+                user.name + " - " + (user.status || "Unknown"),
+                {
+                    permanent: true,
+                    direction: "top",
+                    offset: [0, -16]
                 }
-            });
+            );
+        }
 
-            if (studentsOutsideSafeZone > 0) {
-                bottomAlertTextEl.textContent = `${studentsOutsideSafeZone} student(s) outside Safe Zone A`;
-                bottomAlertEl.classList.remove('hidden');
-                bottomAlertEl.classList.add('flex');
-            } else {
-                 bottomAlertEl.classList.add('hidden');
-            }
-        }
-        
-        function addAlert(message, time) {
-            const alertItem = document.createElement('div');
-            alertItem.className = 'flex justify-between items-start text-gray-700';
-            alertItem.innerHTML = `
-                <p>${message}</p>
-                <span class="text-gray-500 text-xs whitespace-nowrap ml-2">${time}</span>
-            `;
-            // insert at the top
-            recentAlertsEl.insertBefore(alertItem, recentAlertsEl.firstChild);
-        }
+
+        // ==========================================
+        // USER LIST AND UI
+        // ==========================================
 
         function openStatusModal(user) {
+
             selectedUserId = user.id;
+
             modalUserNameEl.textContent = user.name;
-            statusModalEl.classList.remove('hidden');
+
+            statusModalEl.classList.remove("hidden");
         }
+
 
         function closeStatusModal() {
+
             selectedUserId = null;
-            statusModalEl.classList.add('hidden');
+
+            statusModalEl.classList.add("hidden");
         }
+
+
+        function updateUI(users, searchTerm = "") {
+
+            userListEl.replaceChildren();
+            userIconsEl.replaceChildren();
+
+            userCountEl.textContent = users.length;
+
+            const term = searchTerm.toLowerCase().trim();
+
+            const filteredUsers = users.filter(user => {
+
+                return (
+                    user.name.toLowerCase().includes(term) ||
+                    user.id.toLowerCase().includes(term)
+                );
+
+            });
+
+            filteredUsers.sort((a, b) =>
+                a.name.localeCompare(b.name)
+            );
+
+            if (filteredUsers.length === 0) {
+
+                userListEl.appendChild(
+                    showEmptyMessage(
+                        users.length === 0
+                            ? "No user records available."
+                            : "No matching users found."
+                    )
+                );
+
+            }
+
+            filteredUsers.forEach(user => {
+
+                const item = document.createElement("button");
+
+                item.type = "button";
+
+                item.className =
+                    "w-full flex items-center justify-between text-left text-sm p-2 rounded-md hover:bg-gray-100";
+
+                const name = document.createElement("span");
+                name.textContent = user.name;
+
+                const status = document.createElement("span");
+
+                const statusColors = {
+                    Safe: "text-green-600",
+                    Assistance: "text-yellow-600",
+                    Danger: "text-red-600"
+                };
+
+                status.className =
+                    "font-semibold " +
+                    (statusColors[user.status] || "text-gray-500");
+
+                status.textContent = user.status || "Unknown";
+
+                item.append(name, status);
+
+                item.addEventListener("click", () => {
+
+                    openStatusModal(user);
+
+                    if (markers[user.id]) {
+                        map.flyTo(markers[user.id].getLatLng(), 18);
+                        markers[user.id].openPopup();
+                    }
+
+                });
+
+                userListEl.appendChild(item);
+            });
+
+
+            users.forEach(user => {
+
+                const icon = document.createElement("div");
+
+                icon.className =
+                    "w-8 h-8 rounded-full border-2 border-white bg-blue-600 text-white flex items-center justify-center text-xs font-bold";
+
+                icon.textContent =
+                    user.type === "teacher" ? "T" : "S";
+
+                icon.title = user.name;
+
+                userIconsEl.appendChild(icon);
+
+            });
+
+
+            // Students outside the safe zone
+            let outsideCount = 0;
+
+            users
+                .filter(user => user.type === "student")
+                .forEach(student => {
+
+                    const studentPosition = L.latLng(
+                        Number(student.location.latitude),
+                        Number(student.location.longitude)
+                    );
+
+                    const safePosition = L.latLng(
+                        safeZone.center[0],
+                        safeZone.center[1]
+                    );
+
+                    if (
+                        studentPosition.distanceTo(safePosition) >
+                        safeZone.radius
+                    ) {
+                        outsideCount++;
+                    }
+
+                });
+
+
+            if (outsideCount > 0) {
+
+                bottomAlertTextEl.textContent =
+                    `${outsideCount} student(s) outside the designated Safe Zone.`;
+
+                bottomAlertEl.classList.remove("hidden");
+                bottomAlertEl.classList.add("flex");
+
+            } else {
+
+                bottomAlertEl.classList.add("hidden");
+                bottomAlertEl.classList.remove("flex");
+
+            }
+        }
+
+
+        // ==========================================
+        // FIRESTORE USER LISTENER
+        // ==========================================
+
+        function startUserListener() {
+
+            onSnapshot(
+                collection(db, "users"),
+
+                snapshot => {
+
+                    const updatedUsers = [];
+
+                    snapshot.docs.forEach(documentSnapshot => {
+
+                        const user = {
+                            id: documentSnapshot.id,
+                            ...documentSnapshot.data()
+                        };
+
+                        if (!isValidUser(user)) {
+                            console.warn(
+                                "Invalid user record skipped:",
+                                documentSnapshot.id
+                            );
+                            return;
+                        }
+
+                        updatedUsers.push(user);
+
+                        updateUserMarker(user);
+
+                    });
+
+
+                    // Remove deleted users from the map
+                    Object.keys(markers).forEach(id => {
+
+                        if (!snapshot.docs.some(item => item.id === id)) {
+
+                            map.removeLayer(markers[id]);
+
+                            delete markers[id];
+
+                        }
+
+                    });
+
+
+                    allUsersData = updatedUsers;
+
+                    updateUI(allUsersData, searchInput.value);
+
+                },
+
+                error => {
+
+                    console.error("User listener failed:", error);
+
+                    userListEl.replaceChildren(
+                        showEmptyMessage(
+                            "Unable to load user records. Check Firestore permissions."
+                        )
+                    );
+
+                    userCountEl.textContent = "0";
+
+                }
+            );
+
+        }
+
+
+        // ==========================================
+        // CHANGE USER STATUS
+        // ==========================================
 
         async function changeUserStatus(newStatus) {
+
+            if (!firebaseReady || !db) {
+                alert("Database connection is unavailable.");
+                return;
+            }
+
             if (!selectedUserId) return;
-            const userRef = doc(db, "users", selectedUserId);
-            await updateDoc(userRef, { status: newStatus });
-            
-            // Add an alert for the status change
-            const user = markers[selectedUserId]?.options?.userData;
-            if (user) {
-                 addAlert(`${user.name}'s status changed to ${newStatus}`, new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-            }
-
-            closeStatusModal();
-        }
-
-        // --- EVENT LISTENERS ---
-        closeModalBtn.addEventListener('click', closeStatusModal);
-        document.querySelectorAll('.status-change-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const newStatus = btn.getAttribute('data-status');
-                changeUserStatus(newStatus);
-            });
-        });
-
-        // Broadcast Modal Listeners
-        broadcastBtn.addEventListener('click', () => broadcastModalEl.classList.remove('hidden'));
-        closeBroadcastModalBtn.addEventListener('click', () => broadcastModalEl.classList.add('hidden'));
-        closeBroadcastBannerBtn.addEventListener('click', () => broadcastBanner.classList.add('hidden'));
-        sendBroadcastBtn.addEventListener('click', async () => {
-            const message = broadcastInput.value.trim();
-            if (message) {
-                const broadcastRef = doc(db, "alerts", "latest_broadcast");
-                await setDoc(broadcastRef, {
-                    message: message,
-                    timestamp: new Date()
-                });
-                broadcastInput.value = '';
-                broadcastModalEl.classList.add('hidden');
-                addAlert(`Broadcast: ${message}`, new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-            }
-        });
-
-        // Search Listener
-        searchInput.addEventListener('input', (e) => {
-            const searchTerm = e.target.value;
-            updateUI(allUsersData, searchTerm);
-
-            // Fly to user if there's a unique match
-            if (searchTerm.length > 2) {
-                const lowerCaseSearchTerm = searchTerm.toLowerCase();
-                const matchedUsers = allUsersData.filter(user => user.name.toLowerCase().includes(lowerCaseSearchTerm));
-                if (matchedUsers.length === 1) {
-                    const user = matchedUsers[0];
-                    if (markers[user.id]) {
-                        const latLng = markers[user.id].getLatLng();
-                        map.flyTo(latLng, 18); // Zoom in close
-                    }
-                }
-            } else if (searchTerm.length === 0) {
-                map.flyTo(initialCoords, 16); // Zoom back out
-            }
-        });
-
-        // --- DATA LISTENERS ---
-        onSnapshot(collection(db, "users"), (snapshot) => {
-            allUsersData = []; // Clear and rebuild the cache
-            snapshot.docChanges().forEach((change) => {
-                const user = { id: change.doc.id, ...change.doc.data() };
-                 if (change.type === "added" || change.type === "modified") {
-                    updateUser(user);
-                } else if (change.type === "removed") {
-                    if (markers[user.id]) {
-                        map.removeLayer(markers[user.id]);
-                        delete markers[user.id];
-                    }
-                }
-            });
-            
-            snapshot.docs.forEach(doc => allUsersData.push({id: doc.id, ...doc.data()}));
-            // Update UI based on current search term
-            updateUI(allUsersData, searchInput.value);
-        });
-
-        // Listener for broadcast alerts
-        onSnapshot(doc(db, "alerts", "latest_broadcast"), (doc) => {
-            if (doc.exists()) {
-                const data = doc.data();
-                // To avoid showing very old alerts on load, we can check the timestamp
-                const alertAge = (new Date() - data.timestamp.toDate()) / 1000; // in seconds
-                if (alertAge < 300) { // Only show if less than 5 minutes old
-                    broadcastMessageEl.textContent = data.message;
-                    broadcastBanner.classList.remove('hidden');
-                }
-            }
-        });
-
-        // --- MOCK DATA & SIMULATION ---
-
-        // Function to add mock data if the collection is empty
-        async function setupInitialData() {
-            const batch = writeBatch(db);
-            
-            // Teacher
-            const teacherRef = doc(db, "users", "teacher01");
-            batch.set(teacherRef, {
-                name: "Mr. Sharma",
-                type: "teacher",
-                status: "Safe",
-                location: { latitude: 26.853, longitude: 75.8055 }
-            });
-
-            // Students
-            const students = [
-                { id: "student01", name: "Ananya K.", status: "Assistance", location: { latitude: 26.852, longitude: 75.804 } },
-                { id: "student02", name: "Rohan V.", status: "Safe", location: { latitude: 26.8538, longitude: 75.8062 } },
-                { id: "student03", name: "Priya S.", status: "Safe", location: { latitude: 26.854, longitude: 75.8065 } },
-                { id: "student04", name: "Karan M.", status: "Danger", location: { latitude: 26.8515, longitude: 75.807 } },
-                 { id: "student05", name: "Sneha D.", status: "Safe", location: { latitude: 26.8525, longitude: 75.803 } },
-            ];
-
-            students.forEach(student => {
-                const studentRef = doc(db, "users", student.id);
-                batch.set(studentRef, student);
-            });
-
-            await batch.commit();
-            console.log("Initial user data has been set up.");
-            addAlert("All Clear: Evac drill for SecZ", "10:30 AM");
-            addAlert("Bridge Street blocked due debris", "10:29 AM");
-        }
-        
-        // This check is very basic. In a real app, you'd handle this better.
-        // For this demo, we assume if we have less than 5 users, we should set them up.
-        onSnapshot(collection(db, "users"), (snapshot) => {
-            if (snapshot.size < 5) {
-                setupInitialData();
-            }
-        }, { once: true });
-
-
-        // Simulate a student moving to demonstrate real-time updates
-        setInterval(async () => {
-            const studentIdToMove = "student04";
-            const userRef = doc(db, "users", studentIdToMove);
-
-            const newLat = 26.8515 + (Math.random() - 0.5) * 0.001;
-            const newLng = 75.807 + (Math.random() - 0.5) * 0.001;
 
             try {
-                await updateDoc(userRef, {
-                    location: {
-                        latitude: newLat,
-                        longitude: newLng
+
+                await updateDoc(
+                    doc(db, "users", selectedUserId),
+                    {
+                        status: newStatus
                     }
+                );
+
+                closeStatusModal();
+
+            } catch (error) {
+
+                console.error("Status update failed:", error);
+
+                alert(
+                    "Could not update user status. Check Firestore permissions."
+                );
+
+            }
+        }
+
+
+        // ==========================================
+        // ALERT DISPLAY
+        // ==========================================
+
+        function addAlert(message, time) {
+
+            const item = document.createElement("div");
+
+            item.className =
+                "flex justify-between items-start text-gray-700 border-b pb-2";
+
+            const text = document.createElement("p");
+            text.className = "break-words";
+            text.textContent = message;
+
+            const timestamp = document.createElement("span");
+            timestamp.className =
+                "text-gray-500 text-xs whitespace-nowrap ml-2";
+
+            timestamp.textContent = time;
+
+            item.append(text, timestamp);
+
+            if (
+                recentAlertsEl.firstElementChild?.textContent ===
+                "No recent alerts available."
+            ) {
+                recentAlertsEl.replaceChildren();
+            }
+
+            recentAlertsEl.insertBefore(
+                item,
+                recentAlertsEl.firstChild
+            );
+
+            // Keep the latest 10 visible alerts.
+            while (recentAlertsEl.children.length > 10) {
+                recentAlertsEl.lastElementChild.remove();
+            }
+        }
+
+
+        // ==========================================
+        // FIRESTORE BROADCAST LISTENER
+        // ==========================================
+
+        function startBroadcastListener() {
+
+            onSnapshot(
+                doc(db, "alerts", "latest_broadcast"),
+
+                snapshot => {
+
+                    if (!snapshot.exists()) return;
+
+                    const data = snapshot.data();
+
+                    if (typeof data.message !== "string") return;
+
+                    broadcastMessageEl.textContent = data.message;
+
+                    broadcastBanner.classList.remove("hidden");
+
+                    const time = formatTime(data.timestamp);
+
+                    const alertText =
+                        "Broadcast: " + data.message;
+
+                    addAlert(alertText, time);
+
+                },
+
+                error => {
+
+                    console.error(
+                        "Broadcast listener failed:",
+                        error
+                    );
+
+                }
+            );
+        }
+
+
+        // ==========================================
+        // BROADCAST ALERT
+        // ==========================================
+
+        async function sendBroadcast() {
+
+            const message = broadcastInput.value.trim();
+
+            broadcastErrorEl.classList.add("hidden");
+            broadcastErrorEl.textContent = "";
+
+            if (!message) {
+
+                broadcastErrorEl.textContent =
+                    "Please enter an alert message.";
+
+                broadcastErrorEl.classList.remove("hidden");
+
+                return;
+            }
+
+            if (!firebaseReady || !db) {
+
+                broadcastErrorEl.textContent =
+                    "Firebase is unavailable. Alert could not be sent.";
+
+                broadcastErrorEl.classList.remove("hidden");
+
+                return;
+            }
+
+            sendBroadcastBtn.disabled = true;
+            sendBroadcastBtn.textContent = "Sending...";
+
+            try {
+
+                await setDoc(
+                    doc(db, "alerts", "latest_broadcast"),
+                    {
+                        message: message,
+                        timestamp: serverTimestamp()
+                    }
+                );
+
+                broadcastInput.value = "";
+
+                broadcastModalEl.classList.add("hidden");
+
+                alert("Broadcast alert saved successfully.");
+
+            } catch (error) {
+
+                console.error("Broadcast failed:", error);
+
+                broadcastErrorEl.textContent =
+                    "Failed to send alert. Check database permissions and connection.";
+
+                broadcastErrorEl.classList.remove("hidden");
+
+            } finally {
+
+                sendBroadcastBtn.disabled = false;
+                sendBroadcastBtn.textContent = "Send Alert";
+
+            }
+        }
+
+
+        // ==========================================
+        // CHECK-IN STATUS
+        // ==========================================
+
+        function openCheckinStatus() {
+
+            const content = document.createElement("div");
+
+            const description = document.createElement("p");
+
+            description.className = "text-gray-500 mb-4";
+
+            description.textContent =
+                "Current status of users recorded in the campus database.";
+
+            content.appendChild(description);
+
+
+            if (!firebaseReady) {
+
+                content.appendChild(showDatabaseUnavailable());
+
+            } else if (allUsersData.length === 0) {
+
+                content.appendChild(
+                    showEmptyMessage(
+                        "No user check-in records are available yet."
+                    )
+                );
+
+            } else {
+
+                allUsersData.forEach(user => {
+
+                    const row = document.createElement("div");
+
+                    row.className =
+                        "flex justify-between items-center border-b py-3";
+
+                    const details = document.createElement("div");
+
+                    const name = document.createElement("p");
+                    name.className = "font-semibold";
+                    name.textContent = user.name;
+
+                    const role = document.createElement("p");
+                    role.className = "text-xs text-gray-500";
+                    role.textContent = user.type || "Unknown role";
+
+                    details.append(name, role);
+
+                    const status = document.createElement("span");
+
+                    status.className =
+                        "font-semibold text-sm";
+
+                    status.textContent =
+                        user.status || "Unknown";
+
+                    row.append(details, status);
+
+                    content.appendChild(row);
+
                 });
 
-                console.log(`Simulated movement for ${studentIdToMove}`);
-            } catch (error) {
-                console.error(`Failed to update ${studentIdToMove} location:`, error);
             }
-        }, 5000); // every 5 seconds
+
+            showInfoModal("Check-in Status", content);
+        }
+
+
+        // ==========================================
+        // SAFE ZONE MANAGEMENT
+        // ==========================================
+
+        function openSafeZoneManagement() {
+
+            const content = document.createElement("div");
+
+            const description = document.createElement("p");
+
+            description.className = "text-gray-600 mb-4";
+
+            description.textContent =
+                "Current safe-zone information configured for this map.";
+
+            const details = document.createElement("div");
+
+            details.className =
+                "bg-green-50 border border-green-200 rounded-lg p-4";
+
+            const heading = document.createElement("h3");
+
+            heading.className =
+                "font-bold text-green-800 mb-2";
+
+            heading.textContent = safeZone.name;
+
+            const radius = document.createElement("p");
+
+            radius.textContent =
+                "Radius: " + safeZone.radius + " metres";
+
+            const coordinates = document.createElement("p");
+
+            coordinates.textContent =
+                "Coordinates: " +
+                safeZone.center[0] + ", " +
+                safeZone.center[1];
+
+            details.append(heading, radius, coordinates);
+
+            const note = document.createElement("p");
+
+            note.className =
+                "text-xs text-gray-500 mt-4";
+
+            note.textContent =
+                "This is a configured map zone, not an officially verified emergency shelter.";
+
+            const viewButton = document.createElement("button");
+
+            viewButton.className =
+                "mt-4 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md";
+
+            viewButton.textContent = "View on Map";
+
+            viewButton.addEventListener("click", () => {
+
+                closeInfoModal();
+
+                map.flyTo(safeZone.center, 18);
+
+                safeZoneCircle.openPopup();
+
+            });
+
+            content.append(
+                description,
+                details,
+                note,
+                viewButton
+            );
+
+            showInfoModal("Safe Zone Management", content);
+        }
+
+
+        // ==========================================
+        // HISTORICAL DATA
+        // ==========================================
+
+        function openHistoricalData() {
+
+            const content = document.createElement("div");
+
+            const message = document.createElement("div");
+
+            message.className =
+                "bg-blue-50 border border-blue-200 rounded-lg p-4";
+
+            const heading = document.createElement("h3");
+
+            heading.className =
+                "font-semibold text-blue-800 mb-2";
+
+            heading.textContent = "Historical Records";
+
+            const description = document.createElement("p");
+
+            description.className = "text-blue-700";
+
+            description.textContent =
+                "Historical user status and location records are not currently stored by this application.";
+
+            message.append(heading, description);
+
+            const note = document.createElement("p");
+
+            note.className = "text-gray-500 mt-3";
+
+            note.textContent =
+                "Only the current user records and latest broadcast are supported by the existing database structure.";
+
+            content.append(message, note);
+
+            showInfoModal("Historical Data", content);
+        }
+
+
+        // ==========================================
+        // SEARCH USERS
+        // ==========================================
+
+        searchInput.addEventListener("input", event => {
+
+            const term = event.target.value.trim();
+
+            updateUI(allUsersData, term);
+
+            if (term.length > 2) {
+
+                const matches = allUsersData.filter(user => {
+
+                    return (
+                        user.name.toLowerCase().includes(term.toLowerCase()) ||
+                        user.id.toLowerCase().includes(term.toLowerCase())
+                    );
+
+                });
+
+                if (matches.length === 1 && markers[matches[0].id]) {
+
+                    map.flyTo(
+                        markers[matches[0].id].getLatLng(),
+                        18
+                    );
+
+                    markers[matches[0].id].openPopup();
+
+                }
+
+            } else if (term.length === 0) {
+
+                map.flyTo(initialCoords, 16);
+
+            }
+
+        });
+
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+
+        document.getElementById("broadcast-btn")
+            .addEventListener("click", () => {
+
+                broadcastErrorEl.classList.add("hidden");
+
+                broadcastModalEl.classList.remove("hidden");
+
+            });
+
+
+        document.getElementById("close-broadcast-modal")
+            .addEventListener("click", () => {
+
+                broadcastModalEl.classList.add("hidden");
+
+            });
+
+
+        document.getElementById("close-broadcast")
+            .addEventListener("click", () => {
+
+                broadcastBanner.classList.add("hidden");
+
+            });
+
+
+        sendBroadcastBtn.addEventListener(
+            "click",
+            sendBroadcast
+        );
+
+
+        document.getElementById("checkin-btn")
+            .addEventListener("click", openCheckinStatus);
+
+
+        document.getElementById("safe-zone-btn")
+            .addEventListener("click", openSafeZoneManagement);
+
+
+        document.getElementById("history-btn")
+            .addEventListener("click", openHistoricalData);
+
+
+        document.getElementById("close-info-modal")
+            .addEventListener("click", closeInfoModal);
+
+
+        document.getElementById("close-status-modal")
+            .addEventListener("click", closeStatusModal);
+
+
+        document.querySelectorAll(".status-change-btn")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const status =
+                        button.getAttribute("data-status");
+
+                    changeUserStatus(status);
+
+                });
+
+            });
+
+
+        // Close modals when clicking outside.
+        infoModalEl.addEventListener("click", event => {
+
+            if (event.target === infoModalEl) {
+                closeInfoModal();
+            }
+
+        });
+
+
+        statusModalEl.addEventListener("click", event => {
+
+            if (event.target === statusModalEl) {
+                closeStatusModal();
+            }
+
+        });
+
+
+        broadcastModalEl.addEventListener("click", event => {
+
+            if (event.target === broadcastModalEl) {
+                broadcastModalEl.classList.add("hidden");
+            }
+
+        });
+
+
+        // ==========================================
+        // START APPLICATION
+        // ==========================================
+
+        if (firebaseReady && db) {
+
+            userListEl.replaceChildren(
+                showEmptyMessage("Loading users...")
+            );
+
+            startUserListener();
+
+            startBroadcastListener();
+
+        } else {
+
+            userListEl.replaceChildren(
+                showEmptyMessage(
+                    "Firebase unavailable. Live user data cannot be loaded."
+                )
+            );
+
+            userCountEl.textContent = "0";
+
+            console.warn(
+                "Firebase unavailable. Map remains available in offline-data mode."
+            );
+
+        }
+
     </script>
+
 </body>
 </html>
