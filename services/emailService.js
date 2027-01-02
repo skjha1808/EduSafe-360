@@ -1,6 +1,5 @@
 
 const nodemailer = require('nodemailer');
-require('dotenv').config();
 
 // Create a transporter object using Gmail SMTP settings
 const transporter = nodemailer.createTransport({

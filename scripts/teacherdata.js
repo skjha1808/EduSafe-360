@@ -1,5 +1,8 @@
-const mongoose = require("mongoose");
-const Teacher = require("../models/teacher");
+require('dotenv').config();
+
+const mongoose = require('mongoose');
+const Teacher = require('../models/teacher');
+const connectDB = require('../config/db');
 
 // Dummy teachers
 const dummyTeachers = [
@@ -51,15 +54,48 @@ const dummyTeachers = [
 
 ];
 
-mongoose.connect("mongodb://127.0.0.1:27017/disasterDB", )
-  .then(async () => {
-    console.log("MongoDB connected (Teachers)");
-    // Save each teacher to trigger pre-save password hashing
-    for (let teacherData of dummyTeachers) {
-      const teacher = new Teacher(teacherData);
-      await teacher.save();
+const seedTeachers = async () => {
+    let insertedCount = 0;
+    let skippedCount = 0;
+
+    try {
+        await connectDB();
+
+        for (const teacherData of dummyTeachers) {
+            // Exclude college because it is not defined in the Teacher schema
+            const { college, ...teacherFields } = teacherData;
+
+            // Skip teachers that already exist
+            const existingTeacher = await Teacher.exists({
+                email: teacherFields.email
+            });
+
+            if (existingTeacher) {
+                skippedCount++;
+                continue;
+            }
+
+            // save() triggers the password hashing pre-save hook
+            const teacher = new Teacher(teacherFields);
+            await teacher.save();
+
+            insertedCount++;
+        }
+
+        console.log('Teacher seeding completed successfully!');
+        console.log(`Inserted: ${insertedCount}`);
+        console.log(`Skipped: ${skippedCount}`);
+
+    } catch (error) {
+        console.error('Teacher seeding failed:', error.message);
+        process.exitCode = 1;
+
+    } finally {
+        if (mongoose.connection.readyState !== 0) {
+            await mongoose.disconnect();
+            console.log('MongoDB connection closed.');
+        }
     }
-    console.log("Teachers seeded successfully!");
-    mongoose.disconnect();
-  })
-  .catch(err => console.error(err));
+};
+
+seedTeachers();

@@ -1,4 +1,3 @@
-
 # EduSafe-360
 
 ### Prepare. Respond. Survive.
@@ -13,13 +12,23 @@ A disaster preparedness and response platform designed for schools, colleges, an
 
 ![EduSafe-360 Homepage](screenshots/homepage.png)
 
+## Screenshots
+
+| Feature | Preview |
+|---|---|
+| AI Hazard Analysis | ![AI Hazard Analysis](screenshots/ai-hazard-analysis.png) |
+| Disaster Awareness | ![Disaster Awareness](screenshots/disaster-awareness.png) |
+| Emergency Support | ![Emergency Support](screenshots/emergency-support.png) |
+| Real-Time Monitoring | ![Real-Time Monitoring](screenshots/real-time-monitoring.png) |
+| Stay Informed | ![Stay Informed](screenshots/stay-informed.png) |
+
 ---
 
 # 🚀 Features
 
 ## 🔐 Authentication System
 
-- Secure authentication for Students and Teachers.
+- Student and Teacher authentication.
 - Session-based login and logout functionality.
 - Password hashing using bcryptjs.
 - Role-based access management.
@@ -28,17 +37,16 @@ A disaster preparedness and response platform designed for schools, colleges, an
 
 - Interactive disaster awareness and information portal.
 - Educational modules covering earthquakes, fires, and floods.
-- Interactive, AR/VR-inspired disaster preparedness simulations.
+- Interactive disaster preparedness simulations.
 - Disaster simulation games and educational resources.
 
-## 🤖 AI-Powered Hazard Analysis
+## 🤖 AI-Assisted Hazard Analysis
 
-- Upload images for AI-assisted image analysis.
+- Upload images for image analysis using the Imagga API.
 - Identify possible objects and visual elements in uploaded images.
-- Generate safety-related guidance based on the analysis.
-- Helps users understand potential hazards and basic safety precautions.
+- Explore safety-related information based on image analysis.
 
-## 🧭 AR/VR Simulations
+## 🧭 Interactive Disaster Simulations
 
 ### [Earthquake Drills](https://edusafe-360.onrender.com/earthquake.html)
 
@@ -46,7 +54,7 @@ Practice essential earthquake safety steps such as Drop, Cover, and Hold On thro
 
 ### [Fire Evacuations](https://edusafe-360.onrender.com/fire.html)
 
-Explore fire safety scenarios and learn basic evacuation practices for safer emergency responses.
+Explore fire safety scenarios and learn basic evacuation practices.
 
 ### [Flood Safety](https://edusafe-360.onrender.com/flood.html)
 
@@ -56,11 +64,11 @@ Learn basic flood safety practices, including moving to higher ground and avoidi
 
 ### [Nearby Hospitals](https://edusafe-360.onrender.com/hospital.html)
 
-Explore hospital information, available contact details, and directions to medical facilities.
+Explore hospital information, contact details, and directions to medical facilities.
 
 ### [Staff & Support Team](https://edusafe-360.onrender.com/staffandsupport.html)
 
-Explore location-sharing and reference support points to help understand nearby safety resources.
+Explore location-sharing and reference support points.
 
 ### [Emergency Contacts](https://edusafe-360.onrender.com/emergencycontact.html)
 
@@ -68,7 +76,7 @@ Find important emergency helpline numbers and relevant local authority contact i
 
 ### [Campus Safety Tracker](https://edusafe-360.onrender.com/disaster-tracker.html)
 
-Explore mapped reference locations and campus safety features. Location data and availability may vary.
+Explore mapped reference locations and campus safety features.
 
 ### [Monitoring Dashboard](https://edusafe-360.onrender.com/realtimemonitoring.html)
 
@@ -76,12 +84,13 @@ Explore a simulated monitoring dashboard with sample fire, smoke, and seismic re
 
 ### [Weather & Risk Information](https://edusafe-360.onrender.com/alertprediction.html)
 
-Explore weather forecasts and illustrative demo risk zones to understand location-based disaster preparedness.
+Explore weather forecasts and illustrative demo risk zones for location-based disaster preparedness.
 
-## 🏢 Building Safety Verification
+## 🏢 Building Safety Lookup (Demo)
 
-- Check the disaster readiness status of registered educational buildings.
-- Explore building safety information through the verification module.
+- Demonstrates building safety information using sample data.
+- Provides an illustrative building safety lookup experience.
+- Does not represent an official building inspection or real-world safety certification.
 
 ## 📱 Progressive Web App (PWA)
 
@@ -123,25 +132,47 @@ Explore weather forecasts and illustrative demo risk zones to understand locatio
 
 # 🏗️ Project Architecture
 
+EduSafe-360 follows an MVC-based architecture with a separate service layer to organize application logic and external API integrations.
+
 ```text
-              User Browser
-                   |
-                   v
-        Frontend (HTML, CSS, JS, EJS)
-                   |
-                   v
-             Express.js Server
-                   |
-          +--------+---------+
-          |                  |
-          v                  v
-     MongoDB Database   External Services
-                            |
-                  +---------+---------+
-                  |         |         |
-                Weather   Image     Email
-                  API    Analysis  Service
+                  User Browser
+                       |
+                       v
+                Express Application
+                       |
+             +---------+----------+
+             |                    |
+             v                    v
+          Routes              Middleware
+             |                    |
+             +---------+----------+
+                       |
+                       v
+                  Controllers
+                       |
+                       v
+                    Services
+                       |
+             +---------+----------+
+             |                    |
+             v                    v
+          Models          External APIs
+             |             |     |     |
+             v             v     v     v
+          MongoDB        Weather Image Email
+                         API    API   Service
 ```
+
+### Architectural Components
+
+- **Config:** Database and session configuration.
+- **Routes:** Maps HTTP endpoints to controller methods.
+- **Controllers:** Handles incoming requests, validation, and responses.
+- **Models:** Defines MongoDB schemas and data operations.
+- **Services:** Contains reusable business logic and external API integrations.
+- **Scripts:** Provides standalone database seeding utilities.
+- **Views:** Contains EJS templates and HTML pages.
+- **Public:** Stores static assets, JavaScript, CSS, and PWA resources.
 
 ---
 
@@ -151,11 +182,15 @@ Explore weather forecasts and illustrative demo risk zones to understand locatio
 EduSafe-360/
 │
 ├── config/
-│   └── db.js
+│   ├── db.js
+│   └── session.js
 │
-├── init/
-│   ├── studentdata.js
-│   └── teacherdata.js
+├── controllers/
+│   ├── authController.js
+│   ├── imageController.js
+│   ├── pageController.js
+│   ├── subscriptionController.js
+│   └── weatherController.js
 │
 ├── models/
 │   ├── student.js
@@ -163,10 +198,21 @@ EduSafe-360/
 │   └── subscriber.js
 │
 ├── routes/
-│   └── auth.js
+│   ├── auth.js
+│   ├── image.js
+│   ├── pages.js
+│   ├── subscription.js
+│   └── weather.js
 │
 ├── services/
-│   └── emailService.js
+│   ├── emailService.js
+│   ├── imageAnalysisService.js
+│   ├── subscriptionService.js
+│   └── weatherService.js
+│
+├── scripts/
+│   ├── studentdata.js
+│   └── teacherdata.js
 │
 ├── public/
 │   ├── css/
@@ -176,6 +222,8 @@ EduSafe-360/
 │   │   ├── login-script.js
 │   │   └── project.js
 │   ├── icons/
+│   │   ├── icon-192.png
+│   │   └── icon-512.png
 │   ├── manifest.json
 │   └── service-worker.js
 │
@@ -195,12 +243,20 @@ EduSafe-360/
 │   └── staffandsupport.html
 │
 ├── screenshots/
-│   └── home.png
+│   ├── homepage.png
+│   ├── ai-hazard-analysis.png
+│   ├── disaster-awareness.png
+│   ├── emergency-support.png
+│   ├── real-time-monitoring.png
+│   └── stay-informed.png
 │
 ├── .env.example
 ├── .gitignore
+├── app.js
+├── server.js
 ├── package.json
-└── server.js
+├── package-lock.json
+└── readme.md
 ```
 
 ---
@@ -228,6 +284,8 @@ npm install
 ### 4. Configure Environment Variables
 
 Create a `.env` file in the project root directory using `.env.example` as a reference.
+
+Configure the required variables:
 
 ```env
 MONGO_URI=your_mongodb_connection_string
@@ -271,6 +329,31 @@ http://localhost:3000
 
 ---
 
+# 🌱 Database Seeding (Optional)
+
+The project includes standalone scripts to populate MongoDB with sample student and teacher records.
+
+Run the student seeder:
+
+```bash
+npm run seed:students
+```
+
+Run the teacher seeder:
+
+```bash
+npm run seed:teachers
+```
+
+**Notes:**
+
+- Both scripts use the `MONGO_URI` configured in `.env`.
+- Existing records with matching email addresses are skipped.
+- New passwords are hashed using the model's Mongoose pre-save middleware.
+- Running the seed scripts multiple times does not create duplicate records.
+
+---
+
 # 🔮 Future Enhancements
 
 - Integration with real IoT sensors for live environmental monitoring.
@@ -290,6 +373,5 @@ http://localhost:3000
 - LinkedIn: [Shubham Kumar](https://www.linkedin.com/in/skjha1808/)
 
 ---
-
 
 If you find this project useful, consider giving the repository a star ⭐!
