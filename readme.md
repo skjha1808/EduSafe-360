@@ -12,16 +12,6 @@ A disaster preparedness and response platform designed for schools, colleges, an
 
 ![EduSafe-360 Homepage](screenshots/homepage.png)
 
-## Screenshots
-
-| Feature | Preview |
-|---|---|
-| AI Hazard Analysis | ![AI Hazard Analysis](screenshots/ai-hazard-analysis.png) |
-| Disaster Awareness | ![Disaster Awareness](screenshots/disaster-awareness.png) |
-| Emergency Support | ![Emergency Support](screenshots/emergency-support.png) |
-| Real-Time Monitoring | ![Real-Time Monitoring](screenshots/real-time-monitoring.png) |
-| Stay Informed | ![Stay Informed](screenshots/stay-informed.png) |
-
 ---
 
 # 🚀 Features
